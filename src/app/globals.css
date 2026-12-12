@@ -114,16 +114,20 @@ body {
 [data-theme="lazyloop"] .ledger-row:hover { background-color: #f6eedb; }
 
 /*
- * An open row also takes the project's typeface and corners. The rest of the
- * page keeps its own: colours can fade, but a font swap would make it jump.
+ * An open row also takes the project's typeface and corners, and so does the
+ * name at the top. The rest of the page keeps its own: colours can fade, but a
+ * font swap would make the text reflow.
  */
-[data-theme="complier"] {
+[data-theme="complier"],
+[data-page-theme="complier"] .site-name {
   --story-display: var(--font-geist-sans);
   --story-body: var(--font-geist-sans);
   --story-weight: 700;
   --story-corner: 6px;
 }
-[data-theme="inline"] {
+[data-theme="inline"],
+[data-page-theme="inline"] .site-name {
+  --name-tracking: -0.01em;
   --story-display: var(--font-racing);
   --story-weight: 400;
   --story-tracking: 0;
@@ -133,13 +137,30 @@ body {
   --story-body: var(--font-geist-mono);
   --story-corner: 4px;
 }
-[data-theme="sworn"] {
+[data-theme="sworn"],
+[data-page-theme="sworn"] .site-name {
+  --name-tracking: -0.03em;
+  --name-scale: 1.15;
   --story-display: var(--font-instrument);
-  --story-body: var(--font-instrument);
   --story-weight: 400;
   --story-tracking: -0.01em;
   --story-size: 3.25rem;
-  --story-body-size: 1.25rem;
+}
+/* Sworn has no accent colour, so its links need the underline. */
+[data-page-theme="sworn"] header .text-link { text-decoration: underline; }
+
+/* The line height is fixed, so changing typeface never moves the page. */
+.site-name {
+  --name-size: 4.5rem;
+  font-family: var(--story-display, var(--font-inter));
+  font-weight: var(--story-weight, 600);
+  font-size: calc(var(--name-size) * var(--name-scale, 1));
+  line-height: calc(var(--name-size) * 0.9);
+  letter-spacing: var(--name-tracking, -0.06em);
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .site-name { --name-size: 8rem; }
 }
 [data-open] .story-name,
 .story-mean {
@@ -156,7 +177,6 @@ body {
 
 .story {
   font-family: var(--story-body, inherit);
-  font-size: var(--story-body-size, 1rem);
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;

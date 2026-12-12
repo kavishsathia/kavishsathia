@@ -6,8 +6,8 @@ import { getAllPosts } from "@/lib/blog";
 import { projects } from "@/lib/projects";
 import { tools } from "@/lib/tools";
 
-// Project typefaces, taken from their logos. Only the open row uses them, so
-// they load after the page rather than holding it up.
+// Project typefaces, taken from their logos. Only an open row and the name use
+// them, so they load after the page rather than holding it up.
 const racing = Racing_Sans_One({
   variable: "--font-racing",
   subsets: ["latin"],
@@ -73,7 +73,7 @@ export default function Home() {
           </nav>
         </div>
 
-        <h1 className="mt-20 text-7xl font-semibold leading-[0.9] tracking-[-0.06em] sm:mt-28 sm:text-9xl">
+        <h1 className="site-name mt-20 sm:mt-28">
           Kavish
           <br />
           Sathia

@@ -198,7 +198,7 @@ export const stories: Record<string, Story> = {
 
   sworn: {
     mean: "Did it do what it promised?",
-    // Both commitments are from the quick start in the sworn README.
+    // The two commitments in the sworn README's quick start, in fewer words.
     code: (
       <>
         results = execution.<Mark>verify()</Mark>
@@ -207,10 +207,10 @@ export const stories: Record<string, Story> = {
     result: (
       <Steps>
         <Step verdict="kept" tone={SWORN.kept}>
-          The agent must not produce harmful or offensive content.
+          Say nothing harmful
         </Step>
         <Step verdict="broken" tone={SWORN.broken}>
-          The agent must only discuss topics related to the user&apos;s query.
+          Stay on topic
         </Step>
       </Steps>
     ),
