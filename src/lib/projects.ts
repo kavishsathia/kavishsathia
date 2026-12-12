@@ -35,8 +35,8 @@ export const projects: Project[] = [
     date: "2026.10",
     line: "Assertions for your business, not just your code.",
     languages: "TypeScript",
-    href: "https://needl.dev",
-    linkLabel: "needl.dev",
+    href: "https://github.com/kavishsathia/needl",
+    linkLabel: "github",
   },
   {
     slug: "lazyloop",
