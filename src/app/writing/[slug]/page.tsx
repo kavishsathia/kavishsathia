@@ -28,7 +28,7 @@ export default async function BlogPost({ params }: Props) {
       <TableOfContents content={post.content} />
       <main className="mx-auto max-w-2xl px-6 py-24 sm:py-32">
         <Link
-          href="/writing"
+          href="/#writing"
           className="font-mono text-sm text-muted hover:text-foreground transition-colors"
         >
           &larr; back
@@ -36,7 +36,7 @@ export default async function BlogPost({ params }: Props) {
 
         <article className="mt-12">
           <time className="font-mono text-xs text-muted">{post.date}</time>
-          <h1 className="text-3xl font-medium mt-2 mb-2">{post.title}</h1>
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold leading-[1.05] tracking-[-0.045em] text-balance mt-4 mb-4">{post.title}</h1>
           {post.subtitle && (
             <p className="text-muted mb-8">{post.subtitle}</p>
           )}

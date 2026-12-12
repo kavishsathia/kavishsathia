@@ -114,12 +114,12 @@ export default function Home() {
             <a href="#work" className="hover:underline underline-offset-4">
               work
             </a>
-            <Link href="/writing" className="hover:underline underline-offset-4">
-              writing
-            </Link>
-            <Link href="/tools" className="hover:underline underline-offset-4">
+            <a href="#tools" className="hover:underline underline-offset-4">
               tools
-            </Link>
+            </a>
+            <a href="#writing" className="hover:underline underline-offset-4">
+              writing
+            </a>
             <External href="https://github.com/kavishsathia">github</External>
             <External href="https://linkedin.com/in/kavish-sathia/">
               linkedin
@@ -170,7 +170,7 @@ export default function Home() {
           <WorkLedger />
         </section>
 
-        <section className="mt-24">
+        <section id="tools" className="mt-24 scroll-mt-6">
           <SectionHead title="Tools" note="All run in your browser" />
           <ul>
             {tools.map((tool) => (
@@ -191,7 +191,7 @@ export default function Home() {
           </ul>
         </section>
 
-        <section className="mt-24">
+        <section id="writing" className="mt-24 scroll-mt-6">
           <SectionHead title="Writing" />
           <ul>
             {posts.map((post) => (

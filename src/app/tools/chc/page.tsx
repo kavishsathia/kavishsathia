@@ -13,7 +13,7 @@ export default function ChcPage() {
     <div className="h-dvh flex flex-col bg-background text-foreground">
       <header className="shrink-0 px-6 py-4 border-b border-border flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <Link
-          href="/tools"
+          href="/#tools"
           className="font-mono text-sm text-muted hover:text-foreground transition-colors"
         >
           &larr; tools

@@ -13,7 +13,7 @@ export default function LdlfPage() {
     <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-2xl px-6 py-24 sm:py-32">
         <Link
-          href="/tools"
+          href="/#tools"
           className="font-mono text-sm text-muted hover:text-foreground transition-colors"
         >
           &larr; tools

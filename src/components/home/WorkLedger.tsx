@@ -5,23 +5,40 @@ import { projects, type Project } from "@/lib/projects";
 import { stories, type Story } from "./stories";
 
 /*
- * The URL hash is the only state: /#complier is complier, open. That makes
- * every row shareable and keeps at most one open.
+ * Which project is open. The URL hash drives it, so /#complier is a link to
+ * complier, open, and at most one is open at a time. Jumping to another
+ * section (#tools) leaves the open project alone: closing it would pull the
+ * page up mid-jump.
  */
+let openSlug: string | null = null;
 const listeners = new Set<() => void>();
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("hashchange", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("hashchange", listener);
-  };
-}
-
-function readOpen(): string | null {
+function hashSlug(): string | null {
   const slug = window.location.hash.slice(1);
   return Object.hasOwn(stories, slug) ? slug : null;
+}
+
+function update(slug: string | null) {
+  openSlug = slug;
+  listeners.forEach((listener) => listener());
+}
+
+function onHashChange() {
+  const slug = hashSlug();
+  if (slug || window.location.hash === "#work") update(slug);
+}
+
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) {
+    openSlug = hashSlug();
+    window.addEventListener("hashchange", onHashChange);
+  }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0)
+      window.removeEventListener("hashchange", onHashChange);
+  };
 }
 
 function setOpen(slug: string | null) {
@@ -31,7 +48,7 @@ function setOpen(slug: string | null) {
     "",
     `${pathname}${search}${slug ? `#${slug}` : ""}`,
   );
-  listeners.forEach((listener) => listener());
+  update(slug);
 }
 
 /**
@@ -155,7 +172,11 @@ function StoryRow({
 }
 
 export default function WorkLedger() {
-  const open = useSyncExternalStore(subscribe, readOpen, () => null);
+  const open = useSyncExternalStore(
+    subscribe,
+    () => openSlug,
+    () => null,
+  );
 
   // The theme belongs to the whole page, so it goes on <html>.
   useEffect(() => {
