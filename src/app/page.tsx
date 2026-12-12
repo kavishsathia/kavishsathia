@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  Atkinson_Hyperlegible_Next,
   Cinzel,
   Galindo,
   Instrument_Serif,
@@ -18,6 +19,12 @@ import { tools } from "@/lib/tools";
 
 // Project typefaces, taken from their logos and sites. Only an open row and the name use
 // them, so they load after the page rather than holding it up.
+const atkinson = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson",
+  subsets: ["latin"],
+  preload: false,
+});
+
 const racing = Racing_Sans_One({
   variable: "--font-racing",
   subsets: ["latin"],
@@ -71,6 +78,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 const projectFonts = [
+  atkinson,
   racing,
   instrument,
   spaceMono,

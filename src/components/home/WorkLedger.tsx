@@ -121,6 +121,17 @@ function StoryRow({
     setOpen(open ? null : project.slug);
   };
 
+  const link = (
+    <a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-block justify-self-start self-start font-mono text-sm text-link underline underline-offset-4"
+    >
+      {project.linkLabel} →
+    </a>
+  );
+
   return (
     <li
       id={project.slug}
@@ -144,27 +155,25 @@ function StoryRow({
         className="story"
       >
         <div className="-mx-3 min-h-0 overflow-hidden px-3">
-          <div className="grid gap-x-16 gap-y-8 pt-6 pb-12 md:grid-cols-2 md:grid-rows-[auto_1fr]">
-            <div>
-              <p className="story-mean text-balance">
-                {story.mean}
-              </p>
-              {story.code && (
-                <p className="mt-6 font-mono text-sm leading-relaxed">
-                  {story.code}
-                </p>
-              )}
+          {"scene" in story ? (
+            <div className="space-y-8 pt-6 pb-12">
+              {story.scene(open)}
+              {link}
             </div>
-            <div className="md:col-start-2 md:row-span-2">{story.result}</div>
-            <a
-              href={project.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="justify-self-start self-start font-mono text-sm text-link underline underline-offset-4"
-            >
-              {project.linkLabel} →
-            </a>
-          </div>
+          ) : (
+            <div className="grid gap-x-16 gap-y-8 pt-6 pb-12 md:grid-cols-2 md:grid-rows-[auto_1fr]">
+              <div>
+                <p className="story-mean text-balance">{story.mean}</p>
+                {story.code && (
+                  <p className="mt-6 font-mono text-sm leading-relaxed">
+                    {story.code}
+                  </p>
+                )}
+              </div>
+              <div className="md:col-start-2 md:row-span-2">{story.result}</div>
+              {link}
+            </div>
+          )}
         </div>
       </div>
     </li>

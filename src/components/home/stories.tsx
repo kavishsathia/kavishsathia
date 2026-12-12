@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import InlineDecision from "./InlineDecision";
+import JetPrompt from "./JetPrompt";
 
 /**
  * What an open row shows. One idea each: what you mean, the line that says it
@@ -10,12 +11,15 @@ import InlineDecision from "./InlineDecision";
  * Page colours and fonts per project are in globals.css, under "Project
  * themes". Verdict colours here are each project's own, too.
  */
-export type Story = {
-  mean: ReactNode;
-  /** Left out when the sentence itself is the input. */
-  code?: ReactNode;
-  result: ReactNode;
-};
+export type Story =
+  | {
+      mean: ReactNode;
+      /** Left out when the sentence itself is the input. */
+      code?: ReactNode;
+      result: ReactNode;
+    }
+  /** One picture across the whole row, told when it's on show. */
+  | { scene: (open: boolean) => ReactNode };
 
 const Mark = ({ children }: { children: ReactNode }) => (
   <mark className="story-corner bg-mark text-mark-ink px-1 -mx-0.5 whitespace-nowrap">
@@ -144,6 +148,8 @@ const Said = ({ app, children }: { app: string; children: ReactNode }) => (
 );
 
 export const stories: Record<string, Story> = {
+  jet: { scene: (open) => <JetPrompt open={open} /> },
+
   complier: {
     mean: "Publish only after a review.",
     // From examples/two-agents/review-gate.csp in the complier repo.
