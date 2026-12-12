@@ -56,6 +56,50 @@ html {
   --mark-ink: #1b1a18;
 }
 
+/* needl: its logo's white and orange, and apps/web/src/styles.css */
+[data-page-theme="needl"] {
+  --bg: #ffffff; /* --surface */
+  --fg: #1f1e24; /* --ink-strong */
+  --dim: #626168; /* --muted */
+  --rule: #dcdcde; /* --line */
+  --link: #c4391f; /* --orange-deep, darkened to stay readable as text */
+  --mark: #fc6d26; /* --orange */
+  --mark-ink: #1f1e24;
+}
+
+/* star: online/app/globals.css */
+[data-page-theme="star"] {
+  --bg: #1a1a1a;
+  --fg: #e0e0e0;
+  --dim: #999999; /* --muted, lightened to stay readable */
+  --rule: #333333;
+  --link: #ffffff; /* --accent */
+  --mark: #e0e0e0;
+  --mark-ink: #1a1a1a;
+}
+
+/* gauntlet: web/app/globals.css */
+[data-page-theme="gauntlet"] {
+  --bg: #0a0a0b;
+  --fg: #e8e8ec;
+  --dim: #9b9b9f;
+  --rule: #2b2b2e;
+  --link: #c8a87c; /* --accent */
+  --mark: #c8a87c;
+  --mark-ink: #0a0a0b;
+}
+
+/* vault: frontend/app/globals.css */
+[data-page-theme="vault"] {
+  --bg: #0a0a0b;
+  --fg: #ededed;
+  --dim: #a1a1aa; /* --foreground-muted */
+  --rule: #2c2a33;
+  --link: #c084fc; /* --purple-light */
+  --mark: #8b5cf6; /* --purple-primary */
+  --mark-ink: #ffffff;
+}
+
 /* sworn: its logo's two colours, and nothing else. */
 [data-page-theme="sworn"] {
   --bg: #131314;
@@ -146,8 +190,48 @@ body {
   --story-tracking: -0.01em;
   --story-size: 3.25rem;
 }
-/* Sworn has no accent colour, so its links need the underline. */
-[data-page-theme="sworn"] header .text-link { text-decoration: underline; }
+[data-theme="needl"],
+[data-page-theme="needl"] .site-name {
+  --story-weight: 700;
+  --story-corner: 4px;
+}
+/* The orange dot that ends needl's logo. Silent for screen readers. */
+[data-page-theme="needl"] .site-name::after {
+  content: "." / "";
+  color: var(--mark);
+}
+[data-theme="star"],
+[data-page-theme="star"] .site-name {
+  --name-tracking: -0.07em;
+  --story-display: var(--font-space-mono);
+  --story-body: var(--font-space-mono);
+  --story-weight: 400;
+  --story-size: 2rem;
+  --story-corner: 4px;
+}
+[data-theme="star"] .story .font-mono { font-family: var(--font-space-mono); }
+[data-theme="gauntlet"],
+[data-page-theme="gauntlet"] .site-name {
+  --name-tracking: -0.03em;
+  --name-scale: 0.9;
+  --story-display: var(--font-cinzel);
+  --story-weight: 400;
+  --story-tracking: -0.01em;
+}
+[data-theme="vault"],
+[data-page-theme="vault"] .site-name {
+  --name-tracking: -0.02em;
+  --name-scale: 0.9;
+  --story-display: var(--font-galindo);
+  --story-body: var(--font-manrope);
+  --story-weight: 400;
+  --story-tracking: 0;
+  --story-corner: 12px;
+}
+
+/* These have no accent that stands out from the text. */
+[data-page-theme="sworn"] header .text-link,
+[data-page-theme="star"] header .text-link { text-decoration: underline; }
 
 /* The line height is fixed, so changing typeface never moves the page. */
 .site-name {

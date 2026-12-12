@@ -1,12 +1,19 @@
 import Link from "next/link";
-import { Instrument_Serif, Racing_Sans_One } from "next/font/google";
+import {
+  Cinzel,
+  Galindo,
+  Instrument_Serif,
+  Manrope,
+  Racing_Sans_One,
+  Space_Mono,
+} from "next/font/google";
 import type { ReactNode } from "react";
 import WorkLedger from "@/components/home/WorkLedger";
 import { getAllPosts } from "@/lib/blog";
 import { projects } from "@/lib/projects";
 import { tools } from "@/lib/tools";
 
-// Project typefaces, taken from their logos. Only an open row and the name use
+// Project typefaces, taken from their logos and sites. Only an open row and the name use
 // them, so they load after the page rather than holding it up.
 const racing = Racing_Sans_One({
   variable: "--font-racing",
@@ -21,6 +28,36 @@ const instrument = Instrument_Serif({
   weight: "400",
   preload: false,
 });
+
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  preload: false,
+});
+
+const cinzel = Cinzel({
+  variable: "--font-cinzel",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const galindo = Galindo({
+  variable: "--font-galindo",
+  subsets: ["latin"],
+  weight: "400",
+  preload: false,
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const projectFonts = [racing, instrument, spaceMono, cinzel, galindo, manrope]
+  .map((font) => font.variable)
+  .join(" ");
 
 const SectionHead = ({ title, note }: { title: string; note?: string }) => (
   <div className="flex items-baseline justify-between gap-6 border-b border-foreground pb-3 font-mono text-xs uppercase tracking-wider">
@@ -45,7 +82,7 @@ export default function Home() {
 
   return (
     <div
-      className={`${racing.variable} ${instrument.variable} home mx-auto min-h-screen max-w-5xl px-6 font-display text-foreground`}
+      className={`${projectFonts} home mx-auto min-h-screen max-w-5xl px-6 font-display text-foreground`}
     >
       <header>
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-b border-border py-6 font-mono text-xs">
