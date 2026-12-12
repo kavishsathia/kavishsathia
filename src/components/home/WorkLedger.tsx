@@ -71,7 +71,7 @@ function RowCells({ project, sign }: { project: Project; sign: string }) {
           {sign}
         </span>
       </span>
-      <span className="order-1 text-lg font-semibold tracking-tight sm:order-none">
+      <span className="story-name order-1 text-lg font-semibold tracking-tight sm:order-none">
         {project.name}
       </span>
       <span className="order-3 col-span-2 sm:order-none sm:col-span-1">
@@ -108,6 +108,7 @@ function StoryRow({
     <li
       id={project.slug}
       data-theme={project.slug}
+      data-open={open || undefined}
       className="scroll-mt-6 border-b border-border"
     >
       <h3>
@@ -124,12 +125,11 @@ function StoryRow({
       <div
         id={`${project.slug}-story`}
         className="story"
-        data-open={open || undefined}
       >
-        <div className="min-h-0 overflow-hidden">
+        <div className="-mx-3 min-h-0 overflow-hidden px-3">
           <div className="grid gap-x-16 gap-y-8 pt-6 pb-12 md:grid-cols-2 md:grid-rows-[auto_1fr]">
             <div>
-              <p className="text-3xl font-semibold leading-tight tracking-tighter text-balance sm:text-4xl">
+              <p className="story-mean text-balance">
                 {story.mean}
               </p>
               <p className="mt-6 font-mono text-sm leading-relaxed">

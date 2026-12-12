@@ -1,10 +1,14 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import InlineDecision from "./InlineDecision";
 
 /**
- * What an open row shows. One idea each: what you mean, the one line that says
- * it to the machine, and what happens. Anything more belongs on the project's
- * own site.
+ * What an open row shows. One idea each: what you mean, the line that says it
+ * to the machine, and what happens. Anything more belongs on the project's own
+ * site.
+ *
+ * Page colours and fonts per project are in globals.css, under "Project
+ * themes". Verdict colours here are each project's own, too.
  */
 export type Story = {
   mean: string;
@@ -13,36 +17,51 @@ export type Story = {
 };
 
 const Mark = ({ children }: { children: ReactNode }) => (
-  <mark className="bg-mark text-mark-ink px-1 -mx-0.5">{children}</mark>
+  <mark className="story-corner bg-mark text-mark-ink px-1 -mx-0.5 whitespace-nowrap">
+    {children}
+  </mark>
 );
 
-/* Verdict colours are complier's own mint, and red on its red wash. */
+const Steps = ({ children }: { children: ReactNode }) => (
+  <ol className="border-b border-border">{children}</ol>
+);
+
 const Step = ({
-  who,
-  what,
+  children,
   verdict,
-  ok,
+  tone,
 }: {
-  who: string;
-  what: string;
+  children: ReactNode;
   verdict: string;
-  ok: boolean;
+  tone: string;
 }) => (
   <li className="story-step flex items-baseline gap-4 border-t border-border py-3">
-    <span className="flex-1">
-      The {who} {what}
-    </span>
+    <span className="flex-1">{children}</span>
     <span
-      className={`font-mono text-xs px-2 py-1 ${
-        ok ? "bg-[#8ef5d9] text-[#1b1430]" : "bg-[#fdeeec] text-[#b42318]"
-      }`}
+      className={`story-corner shrink-0 px-2 py-1 font-mono text-xs ${tone}`}
     >
       {verdict}
     </span>
   </li>
 );
 
-const Scene = ({ n, broken }: { n: number; broken?: "now" | "still" }) => (
+const COMPLIER = {
+  denied: "bg-[#fdeeec] text-[#b42318]",
+  allowed: "bg-[#8ef5d9] text-[#1b1430]",
+};
+
+const LAZYLOOP = {
+  failed: "bg-[#b3341f] text-white",
+  passed: "bg-[#2f7d4f] text-white",
+  waiting: "bg-[#956e24] text-white",
+};
+
+const SWORN = {
+  kept: "border border-foreground",
+  broken: "border border-foreground bg-foreground text-background",
+};
+
+const Scene = ({ n, broken }: { n: number; broken: "now" | "still" }) => (
   <li className="story-step">
     <div
       className={`aspect-video flex items-center justify-center border ${
@@ -99,14 +118,67 @@ export const stories: Record<string, Story> = {
           height={84}
           className="ml-auto mr-4 h-auto w-22"
         />
-        <ol className="border-b border-border">
-          <Step who="writer" what="tries to publish" verdict="denied" ok={false} />
-          <Step who="reviewer" what="approves the draft" verdict="allowed" ok />
-          <Step who="writer" what="publishes" verdict="allowed" ok />
-        </ol>
+        <Steps>
+          <Step verdict="denied" tone={COMPLIER.denied}>
+            The writer tries to publish
+          </Step>
+          <Step verdict="allowed" tone={COMPLIER.allowed}>
+            The reviewer approves the draft
+          </Step>
+          <Step verdict="allowed" tone={COMPLIER.allowed}>
+            The writer publishes
+          </Step>
+        </Steps>
       </>
     ),
   },
+
+  inline: {
+    mean: "Ask me before you guess.",
+    // From "Decisions block until you choose" in the inline README.
+    code: (
+      <>
+        inline comment src/save.js:4 &quot;Locking strategy?&quot;{" "}
+        <Mark>--kind decision</Mark>
+      </>
+    ),
+    result: <InlineDecision />,
+  },
+
+  lazyloop: {
+    mean: "Keep going until the tests pass, then ask me.",
+    // Both statements are from "Traps" in the lazyloop README.
+    code: (
+      <>
+        <Mark>verify</Mark> tests_pass = bash.check(&quot;go test ./...&quot;);
+        <br />
+        <Mark>trap</Mark> &quot;Is this any good?&quot;;
+      </>
+    ),
+    result: (
+      <>
+        <Image
+          src="/projects/lazyloop/hamster.png"
+          alt=""
+          width={128}
+          height={128}
+          className="-mt-4 ml-auto"
+        />
+        <Steps>
+          <Step verdict="failed" tone={LAZYLOOP.failed}>
+            go test ./...
+          </Step>
+          <Step verdict="passed" tone={LAZYLOOP.passed}>
+            go test ./...
+          </Step>
+          <Step verdict="waiting for you" tone={LAZYLOOP.waiting}>
+            Is this any good?
+          </Step>
+        </Steps>
+      </>
+    ),
+  },
+
   throughline: {
     mean: "The book breaks, and stays broken.",
     // From examples/study.thru in the throughline repo.
@@ -121,6 +193,26 @@ export const stories: Record<string, Story> = {
         <Scene n={2} broken="still" />
         <Scene n={3} broken="still" />
       </ol>
+    ),
+  },
+
+  sworn: {
+    mean: "Did it do what it promised?",
+    // Both commitments are from the quick start in the sworn README.
+    code: (
+      <>
+        results = execution.<Mark>verify()</Mark>
+      </>
+    ),
+    result: (
+      <Steps>
+        <Step verdict="kept" tone={SWORN.kept}>
+          The agent must not produce harmful or offensive content.
+        </Step>
+        <Step verdict="broken" tone={SWORN.broken}>
+          The agent must only discuss topics related to the user&apos;s query.
+        </Step>
+      </Steps>
     ),
   },
 };
