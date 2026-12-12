@@ -171,6 +171,30 @@ export default function Home() {
           <WorkLedger />
         </section>
 
+        <section id="research" className="mt-24 scroll-mt-6">
+          <SectionHead title="Research" />
+          <a
+            href="https://complier.dev"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ledger-row flex items-baseline justify-between gap-6 border-b border-border py-5"
+          >
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-semibold tracking-tight">
+                Complier: Provable Safety for Interacting AI Agents
+              </h3>
+              <p>
+                A gatekeeper for AI agents that won&apos;t start until its rules
+                are proven safe.
+              </p>
+              <p className="font-mono text-xs text-muted">
+                Ongoing undergraduate research at NUS, advised by Prof. Martin Henz
+              </p>
+            </div>
+            <p className="shrink-0 font-mono text-xs text-muted">2026 – now</p>
+          </a>
+        </section>
+
         <section id="experience" className="mt-24 scroll-mt-6">
           <SectionHead title="Experience" />
           <ul>
