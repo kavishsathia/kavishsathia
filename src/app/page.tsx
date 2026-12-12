@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from "react";
 import WorkLedger from "@/components/home/WorkLedger";
 import { getAllPosts } from "@/lib/blog";
+import { experience } from "@/lib/experience";
 import { projects } from "@/lib/projects";
 import { tools } from "@/lib/tools";
 
@@ -168,6 +169,29 @@ export default function Home() {
             note={`${projects.length} entries · latest first`}
           />
           <WorkLedger />
+        </section>
+
+        <section id="experience" className="mt-24 scroll-mt-6">
+          <SectionHead title="Experience" />
+          <ul>
+            {experience.map((job) => (
+              <li
+                key={job.place}
+                className="grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
+              >
+                <h3 className="flex items-baseline gap-3">
+                  <span className="font-semibold tracking-tight">
+                    {job.place}
+                  </span>
+                  <span className="font-mono text-xs text-muted">
+                    {job.role}
+                  </span>
+                </h3>
+                <p>{job.line}</p>
+                <p className="font-mono text-xs text-muted">{job.dates}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="tools" className="mt-24 scroll-mt-6">

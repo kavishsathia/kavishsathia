@@ -274,7 +274,8 @@ export const stories: Record<string, Story> = {
           className="story-corner h-auto w-full border-2 border-mark"
         />
         <p className="mt-3 text-sm text-muted">
-          Oz writes the app and opens it on your desktop.
+          Oz writes the app and opens it on your desktop. Built in under 24
+          hours, Top 9 at Hack&amp;Roll 2026.
         </p>
       </>
     ),
