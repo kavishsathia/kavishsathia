@@ -78,6 +78,28 @@ html {
   --mark-ink: #1a1a1a;
 }
 
+/* vroom: its logo's grey on near-black, and the blue from electron/index.html */
+[data-page-theme="vroom"] {
+  --bg: #131314;
+  --fg: #e3e3e3;
+  --dim: #9aa0a6;
+  --rule: #3c4043;
+  --link: #8ab4f8;
+  --mark: #8ab4f8;
+  --mark-ink: #131314;
+}
+
+/* oz: app/globals.css */
+[data-page-theme="oz"] {
+  --bg: #0a0a0a;
+  --fg: #f4f4f0;
+  --dim: #949494; /* --color-text-muted, lightened to stay readable */
+  --rule: #2a2a2a;
+  --link: #c6ff00; /* --color-accent */
+  --mark: #c6ff00;
+  --mark-ink: #0a0a0a;
+}
+
 /* gauntlet: web/app/globals.css */
 [data-page-theme="gauntlet"] {
   --bg: #0a0a0b;
@@ -146,6 +168,15 @@ body {
   font-family: var(--font-sans);
 }
 
+/*
+ * The homepage is drawn at 80% on desktop. Everything on it is sized in rem,
+ * so the root font size scales it all; the smallest labels stop at 11px.
+ */
+@media (min-width: 1024px) {
+  html:has(.home) { font-size: 80%; }
+  .home .text-xs { font-size: max(0.75rem, 11px); }
+}
+
 /* Homepage ledger */
 .ledger-row {
   cursor: pointer;
@@ -207,6 +238,25 @@ body {
   --story-corner: 4px;
 }
 [data-theme="star"] .story .font-mono { font-family: var(--font-space-mono); }
+[data-theme="vroom"],
+[data-page-theme="vroom"] .site-name {
+  --name-tracking: -0.01em;
+  --story-display: var(--font-racing);
+  --story-weight: 400;
+  --story-tracking: 0;
+  --story-size: 3rem;
+  --story-corner: 6px;
+}
+[data-theme="oz"],
+[data-page-theme="oz"] .site-name {
+  --name-tracking: -0.04em;
+  --story-display: var(--font-josefin);
+  --story-body: var(--font-jetbrains);
+  --story-weight: 500;
+  --story-tracking: -0.03em;
+  --story-size: 2.75rem;
+}
+[data-theme="oz"] .story .font-mono { font-family: var(--font-jetbrains); }
 [data-theme="gauntlet"],
 [data-page-theme="gauntlet"] .site-name {
   --name-tracking: -0.03em;
@@ -273,6 +323,7 @@ body {
 }
 [data-open] > .story .story-step:nth-child(2) { transition-delay: 900ms; }
 [data-open] > .story .story-step:nth-child(3) { transition-delay: 1350ms; }
+[data-open] > .story .story-step:nth-child(4) { transition-delay: 1800ms; }
 
 @media (prefers-reduced-motion: reduce) {
   html, .story, .ledger-row, [data-open] > .story .story-step { transition: none; }

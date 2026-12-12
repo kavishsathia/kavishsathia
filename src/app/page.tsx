@@ -3,6 +3,8 @@ import {
   Cinzel,
   Galindo,
   Instrument_Serif,
+  JetBrains_Mono,
+  Josefin_Sans,
   Manrope,
   Racing_Sans_One,
   Space_Mono,
@@ -55,7 +57,28 @@ const manrope = Manrope({
   preload: false,
 });
 
-const projectFonts = [racing, instrument, spaceMono, cinzel, galindo, manrope]
+const josefin = Josefin_Sans({
+  variable: "--font-josefin",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  preload: false,
+});
+
+const projectFonts = [
+  racing,
+  instrument,
+  spaceMono,
+  cinzel,
+  galindo,
+  manrope,
+  josefin,
+  jetbrains,
+]
   .map((font) => font.variable)
   .join(" ");
 

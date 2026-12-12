@@ -132,9 +132,11 @@ function StoryRow({
               <p className="story-mean text-balance">
                 {story.mean}
               </p>
-              <p className="mt-6 font-mono text-sm leading-relaxed">
-                {story.code}
-              </p>
+              {story.code && (
+                <p className="mt-6 font-mono text-sm leading-relaxed">
+                  {story.code}
+                </p>
+              )}
             </div>
             <div className="md:col-start-2 md:row-span-2">{story.result}</div>
             <a

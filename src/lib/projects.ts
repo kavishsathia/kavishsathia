@@ -69,7 +69,7 @@ export const projects: Project[] = [
     slug: "vroom",
     name: "Vroom",
     date: "2026.04",
-    line: "Several browser agents at once, each in its own tab.",
+    line: "A video call with browser agents, each sharing its screen.",
     languages: "Python · JavaScript",
     href: "https://github.com/kavishsathia/vroom",
     linkLabel: "github",

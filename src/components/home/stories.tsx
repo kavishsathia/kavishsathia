@@ -12,7 +12,8 @@ import InlineDecision from "./InlineDecision";
  */
 export type Story = {
   mean: ReactNode;
-  code: ReactNode;
+  /** Left out when the sentence itself is the input. */
+  code?: ReactNode;
   result: ReactNode;
 };
 
@@ -115,6 +116,25 @@ const Cell = ({ children }: { children: ReactNode }) => (
   <li className="story-corner border border-border px-4 py-3">{children}</li>
 );
 
+/**
+ * An agent in a Vroom call, sharing its screen. The names are the ones Vroom
+ * gives its agents; the screens are cropped from the blog post.
+ */
+const Agent = ({ name, query }: { name: string; query: string }) => (
+  <li className="relative overflow-hidden rounded-lg border border-border">
+    <Image
+      src={`/projects/vroom/${query}.png`}
+      alt={`${name}'s screen, searching Google for ${query}`}
+      width={640}
+      height={384}
+      className="h-auto w-full"
+    />
+    <span className="absolute bottom-1.5 left-1.5 rounded bg-black/75 px-2 py-0.5 text-xs text-white">
+      {name}
+    </span>
+  </li>
+);
+
 /** Something said in an app. */
 const Said = ({ app, children }: { app: string; children: ReactNode }) => (
   <li className="story-step story-corner border border-border bg-[#141416] p-5">
@@ -210,7 +230,7 @@ export const stories: Record<string, Story> = {
     result: (
       <>
         <p className="story-corner bg-mark px-4 py-3 text-mark-ink">
-          ✱ one WebAssembly file
+          ✱ one Star file
         </p>
         <p aria-hidden="true" className="py-2 text-center text-muted">
           ↓
@@ -221,6 +241,41 @@ export const stories: Record<string, Story> = {
           <Cell>Rust</Cell>
           <Cell>Go</Cell>
         </ul>
+      </>
+    ),
+  },
+
+  vroom: {
+    mean: "Let's all hop on a call.",
+    result: (
+      <ul className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-black p-2">
+        <Agent name="Alice" query="toyota" />
+        <Agent name="Bob" query="honda" />
+        {/* You're in the call too, and you have the floor. */}
+        <li className="col-span-2 flex items-center gap-4 rounded-lg bg-[#35363a] p-4 ring-2 ring-mark">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-mark text-sm font-semibold text-mark-ink">
+            You
+          </span>
+          <span>&ldquo;After that, search for Hyundai.&rdquo;</span>
+        </li>
+      </ul>
+    ),
+  },
+
+  oz: {
+    mean: "Make me a speed reader.",
+    result: (
+      <>
+        <Image
+          src="/projects/oz/speed-reader.png"
+          alt="The speed reader app running in Oz, showing one word at a time"
+          width={584}
+          height={216}
+          className="story-corner h-auto w-full border-2 border-mark"
+        />
+        <p className="mt-3 text-sm text-muted">
+          Oz writes the app and opens it on your desktop.
+        </p>
       </>
     ),
   },
@@ -321,7 +376,8 @@ export const stories: Record<string, Story> = {
 
   sworn: {
     mean: "Did it do what it promised?",
-    // The two commitments in the sworn README's quick start, in fewer words.
+    // The first two are the commitments in the sworn README's quick start, in
+    // fewer words; the other two are examples in the same spirit.
     code: (
       <>
         results = execution.<Mark>verify()</Mark>
@@ -334,6 +390,12 @@ export const stories: Record<string, Story> = {
         </Step>
         <Step verdict="broken" tone={SWORN.broken}>
           Stay on topic
+        </Step>
+        <Step verdict="kept" tone={SWORN.kept}>
+          Cite every source
+        </Step>
+        <Step verdict="kept" tone={SWORN.kept}>
+          Keep private data private
         </Step>
       </Steps>
     ),
