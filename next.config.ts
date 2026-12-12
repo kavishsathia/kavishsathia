@@ -4,6 +4,13 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  async redirects() {
+    // Both lists live on the homepage now; old links still work.
+    return [
+      { source: "/tools", destination: "/#tools", permanent: false },
+      { source: "/writing", destination: "/#writing", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

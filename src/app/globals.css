@@ -1,33 +1,337 @@
 @import "tailwindcss";
 
+/*
+ * Page colours. Registered as <color> so that changing them on <html> fades
+ * the whole page at once instead of each element on its own.
+ */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #fafaf8; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #1a1a1a; }
+@property --dim { syntax: "<color>"; inherits: true; initial-value: #6b6b6b; }
+@property --rule { syntax: "<color>"; inherits: true; initial-value: #e5e5e0; }
+@property --link { syntax: "<color>"; inherits: true; initial-value: #1a3fe0; }
+@property --mark { syntax: "<color>"; inherits: true; initial-value: #e5e5e0; }
+@property --mark-ink { syntax: "<color>"; inherits: true; initial-value: #1a1a1a; }
+
+html {
+  transition-property: --bg, --fg, --dim, --rule, --link, --mark, --mark-ink;
+  transition-duration: 450ms;
+  transition-timing-function: ease;
+}
+
+/*
+ * Project themes use each project's own values, from its site's stylesheet.
+ * The page takes the project's wash; its stronger colours stay accents.
+ */
+
+/* complier: website/app/_landing/landing.css */
+[data-page-theme="complier"] {
+  --bg: #f2eefc; /* --purple-wash */
+  --fg: #1b1430; /* --ink */
+  --dim: #4b445e; /* --ink-2 */
+  --rule: #d8d1e6; /* --line-2 */
+  --link: #5b3fb5; /* --purple-ink */
+  --mark: #b9a7f0; /* --purple-btn */
+  --mark-ink: #1b1430; /* --ink */
+}
+
+/* inline: logo.png, and the red marker it puts on a decision. */
+[data-page-theme="inline"] {
+  --bg: #131314;
+  --fg: #e3e3e3;
+  --dim: #a0a0a0;
+  --rule: #343436;
+  --link: #ff7b7f;
+  --mark: #f2555a;
+  --mark-ink: #131314;
+}
+
+/* lazyloop: the logo's cream, and internal/playground/web/app.css */
+[data-page-theme="lazyloop"] {
+  --bg: #fdf9ef;
+  --fg: #1b1a18; /* --ink */
+  --dim: #6b6660; /* --muted */
+  --rule: #e3ded7; /* --line */
+  --link: #a14f1d; /* --accent, darkened to stay readable as text */
+  --mark: #c56a32; /* --accent */
+  --mark-ink: #1b1a18;
+}
+
+/* needl: its logo's white and orange, and apps/web/src/styles.css */
+[data-page-theme="needl"] {
+  --bg: #ffffff; /* --surface */
+  --fg: #1f1e24; /* --ink-strong */
+  --dim: #626168; /* --muted */
+  --rule: #dcdcde; /* --line */
+  --link: #c4391f; /* --orange-deep, darkened to stay readable as text */
+  --mark: #fc6d26; /* --orange */
+  --mark-ink: #1f1e24;
+}
+
+/* star: online/app/globals.css */
+[data-page-theme="star"] {
+  --bg: #1a1a1a;
+  --fg: #e0e0e0;
+  --dim: #999999; /* --muted, lightened to stay readable */
+  --rule: #333333;
+  --link: #ffffff; /* --accent */
+  --mark: #e0e0e0;
+  --mark-ink: #1a1a1a;
+}
+
+/* vroom: its logo's grey on near-black, and the blue from electron/index.html */
+[data-page-theme="vroom"] {
+  --bg: #131314;
+  --fg: #e3e3e3;
+  --dim: #9aa0a6;
+  --rule: #3c4043;
+  --link: #8ab4f8;
+  --mark: #8ab4f8;
+  --mark-ink: #131314;
+}
+
+/* oz: app/globals.css */
+[data-page-theme="oz"] {
+  --bg: #0a0a0a;
+  --fg: #f4f4f0;
+  --dim: #949494; /* --color-text-muted, lightened to stay readable */
+  --rule: #2a2a2a;
+  --link: #c6ff00; /* --color-accent */
+  --mark: #c6ff00;
+  --mark-ink: #0a0a0a;
+}
+
+/* gauntlet: web/app/globals.css */
+[data-page-theme="gauntlet"] {
+  --bg: #0a0a0b;
+  --fg: #e8e8ec;
+  --dim: #9b9b9f;
+  --rule: #2b2b2e;
+  --link: #c8a87c; /* --accent */
+  --mark: #c8a87c;
+  --mark-ink: #0a0a0b;
+}
+
+/* vault: frontend/app/globals.css */
+[data-page-theme="vault"] {
+  --bg: #0a0a0b;
+  --fg: #ededed;
+  --dim: #a1a1aa; /* --foreground-muted */
+  --rule: #2c2a33;
+  --link: #c084fc; /* --purple-light */
+  --mark: #8b5cf6; /* --purple-primary */
+  --mark-ink: #ffffff;
+}
+
+/* sworn: its logo's two colours, and nothing else. */
+[data-page-theme="sworn"] {
+  --bg: #131314;
+  --fg: #e3e3e3;
+  --dim: #a0a0a0;
+  --rule: #343436;
+  --link: #e3e3e3;
+  --mark: #e3e3e3;
+  --mark-ink: #131314;
+}
+
+/*
+ * throughline: src/throughline/web/static/app.css. There, green means
+ * "unchanged" and orange means "changed", so the page is green and only the
+ * scene that changes is orange.
+ */
+[data-page-theme="throughline"] {
+  --bg: #f0fdf4; /* --cached-wash */
+  --fg: #1c1917; /* --ink */
+  --dim: #5d665f; /* --ink-dim, darkened to stay readable on the wash */
+  --rule: #cfe3d5; /* --rule, tinted to match */
+  --link: #137438; /* --cached, darkened to stay readable on hover */
+  --mark: #fdba74; /* --gen-edge */
+  --mark-ink: #1c1917; /* --ink */
+}
+
 @theme inline {
-  --color-background: #fafaf8;
-  --color-foreground: #1a1a1a;
-  --color-muted: #6b6b6b;
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-muted: var(--dim);
   --color-accent: #2d2d2d;
-  --color-border: #e5e5e0;
+  --color-border: var(--rule);
+  --color-link: var(--link);
+  --color-mark: var(--mark);
+  --color-mark-ink: var(--mark-ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-inter);
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
 }
 
-::selection {
-  background: #1a1a1a;
-  color: #fafaf8;
+/*
+ * The homepage is drawn at 80% on desktop. Everything on it is sized in rem,
+ * so the root font size scales it all; the smallest labels stop at 11px.
+ */
+@media (min-width: 1024px) {
+  html:has(.home) { font-size: 80%; }
+  .home .text-xs { font-size: max(0.75rem, 11px); }
 }
 
-@media (min-width: 768px) {
-  .clip-left {
-    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
-  }
-  .clip-right {
-    clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
-  }
+/* Homepage ledger */
+.ledger-row {
+  cursor: pointer;
+  background-color: transparent;
+  transition: background-color 200ms;
+}
+.ledger-row:hover { background-color: color-mix(in srgb, currentColor 5%, transparent); }
+
+/*
+ * An open row also takes the project's typeface and corners, and so does the
+ * name at the top. The rest of the page keeps its own: colours can fade, but a
+ * font swap would make the text reflow.
+ */
+[data-theme="complier"],
+[data-page-theme="complier"] .site-name {
+  --story-display: var(--font-geist-sans);
+  --story-body: var(--font-geist-sans);
+  --story-weight: 700;
+  --story-corner: 6px;
+}
+[data-theme="inline"],
+[data-page-theme="inline"] .site-name {
+  --name-tracking: -0.01em;
+  --story-display: var(--font-racing);
+  --story-weight: 400;
+  --story-tracking: 0;
+  --story-size: 3rem;
+}
+[data-theme="lazyloop"] {
+  --story-body: var(--font-geist-mono);
+  --story-corner: 4px;
+}
+[data-theme="sworn"],
+[data-page-theme="sworn"] .site-name {
+  --name-tracking: -0.03em;
+  --name-scale: 1.15;
+  --story-display: var(--font-instrument);
+  --story-weight: 400;
+  --story-tracking: -0.01em;
+  --story-size: 3.25rem;
+}
+[data-theme="needl"],
+[data-page-theme="needl"] .site-name {
+  --story-weight: 700;
+  --story-corner: 4px;
+}
+/* The orange dot that ends needl's logo. Silent for screen readers. */
+[data-page-theme="needl"] .site-name::after {
+  content: "." / "";
+  color: var(--mark);
+}
+[data-theme="star"],
+[data-page-theme="star"] .site-name {
+  --name-tracking: -0.07em;
+  --story-display: var(--font-space-mono);
+  --story-body: var(--font-space-mono);
+  --story-weight: 400;
+  --story-size: 2rem;
+  --story-corner: 4px;
+}
+[data-theme="star"] .story .font-mono { font-family: var(--font-space-mono); }
+[data-theme="vroom"],
+[data-page-theme="vroom"] .site-name {
+  --name-tracking: -0.01em;
+  --story-display: var(--font-racing);
+  --story-weight: 400;
+  --story-tracking: 0;
+  --story-size: 3rem;
+  --story-corner: 6px;
+}
+[data-theme="oz"],
+[data-page-theme="oz"] .site-name {
+  --name-tracking: -0.04em;
+  --story-display: var(--font-josefin);
+  --story-body: var(--font-jetbrains);
+  --story-weight: 500;
+  --story-tracking: -0.03em;
+  --story-size: 2.75rem;
+}
+[data-theme="oz"] .story .font-mono { font-family: var(--font-jetbrains); }
+[data-theme="gauntlet"],
+[data-page-theme="gauntlet"] .site-name {
+  --name-tracking: -0.03em;
+  --name-scale: 0.9;
+  --story-display: var(--font-cinzel);
+  --story-weight: 400;
+  --story-tracking: -0.01em;
+}
+[data-theme="vault"],
+[data-page-theme="vault"] .site-name {
+  --name-tracking: -0.02em;
+  --name-scale: 0.9;
+  --story-display: var(--font-galindo);
+  --story-body: var(--font-manrope);
+  --story-weight: 400;
+  --story-tracking: 0;
+  --story-corner: 12px;
+}
+
+/* These have no accent that stands out from the text. */
+[data-page-theme="sworn"] header .text-link,
+[data-page-theme="star"] header .text-link { text-decoration: underline; }
+
+/* The line height is fixed, so changing typeface never moves the page. */
+.site-name {
+  --name-size: 4.5rem;
+  font-family: var(--story-display, var(--font-inter));
+  font-weight: var(--story-weight, 600);
+  font-size: calc(var(--name-size) * var(--name-scale, 1));
+  line-height: calc(var(--name-size) * 0.9);
+  letter-spacing: var(--name-tracking, -0.06em);
+  white-space: nowrap;
+}
+@media (min-width: 640px) {
+  .site-name { --name-size: 8rem; }
+}
+[data-open] .story-name,
+.story-mean {
+  font-family: var(--story-display, var(--font-inter));
+  font-weight: var(--story-weight, 600);
+  letter-spacing: var(--story-tracking, -0.045em);
+}
+.story-mean {
+  font-size: clamp(1.875rem, 9vw, var(--story-size, 2.25rem));
+  line-height: 1.1;
+}
+.story-corner { border-radius: var(--story-corner, 0); }
+.home :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.story {
+  font-family: var(--story-body, inherit);
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 450ms ease, visibility 450ms;
+}
+[data-open] > .story { grid-template-rows: 1fr; visibility: visible; }
+
+/* The result plays out one step at a time, after the row has opened. */
+.story-step { opacity: 0; }
+[data-open] > .story .story-step {
+  opacity: 1;
+  transition: opacity 350ms ease 450ms;
+}
+[data-open] > .story .story-step:nth-child(2) { transition-delay: 900ms; }
+[data-open] > .story .story-step:nth-child(3) { transition-delay: 1350ms; }
+[data-open] > .story .story-step:nth-child(4) { transition-delay: 1800ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html, .story, .ledger-row, [data-open] > .story .story-step { transition: none; }
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
 }
 
 /* Blog markdown typography */
