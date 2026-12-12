@@ -56,15 +56,15 @@ html {
   --mark-ink: #1b1a18;
 }
 
-/* sworn: its logo's two colours, swapped, so it reads as a document. */
+/* sworn: its logo's two colours, and nothing else. */
 [data-page-theme="sworn"] {
-  --bg: #e3e3e3;
-  --fg: #131314;
-  --dim: #4d4d4f;
-  --rule: #b9b9ba;
-  --link: #131314;
-  --mark: #131314;
-  --mark-ink: #e3e3e3;
+  --bg: #131314;
+  --fg: #e3e3e3;
+  --dim: #a0a0a0;
+  --rule: #343436;
+  --link: #e3e3e3;
+  --mark: #e3e3e3;
+  --mark-ink: #131314;
 }
 
 /*
