@@ -1,33 +1,105 @@
 @import "tailwindcss";
 
+/*
+ * Page colours. Registered as <color> so that changing them on <html> fades
+ * the whole page at once instead of each element on its own.
+ */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #fafaf8; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #1a1a1a; }
+@property --dim { syntax: "<color>"; inherits: true; initial-value: #6b6b6b; }
+@property --rule { syntax: "<color>"; inherits: true; initial-value: #e5e5e0; }
+@property --link { syntax: "<color>"; inherits: true; initial-value: #1a3fe0; }
+@property --mark { syntax: "<color>"; inherits: true; initial-value: #e5e5e0; }
+@property --mark-ink { syntax: "<color>"; inherits: true; initial-value: #1a1a1a; }
+
+html {
+  transition-property: --bg, --fg, --dim, --rule, --link, --mark, --mark-ink;
+  transition-duration: 450ms;
+  transition-timing-function: ease;
+}
+
+/*
+ * Project themes use each project's own values, from its site's stylesheet.
+ * The page takes the project's wash; its stronger colours stay accents.
+ */
+
+/* complier: website/app/_landing/landing.css */
+[data-page-theme="complier"] {
+  --bg: #f2eefc; /* --purple-wash */
+  --fg: #1b1430; /* --ink */
+  --dim: #4b445e; /* --ink-2 */
+  --rule: #d8d1e6; /* --line-2 */
+  --link: #5b3fb5; /* --purple-ink */
+  --mark: #b9a7f0; /* --purple-btn */
+  --mark-ink: #1b1430; /* --ink */
+}
+
+/* throughline: src/throughline/web/static/app.css. Orange means "changed". */
+[data-page-theme="throughline"] {
+  --bg: #fff7ed; /* --gen-wash */
+  --fg: #1c1917; /* --ink */
+  --dim: #6b635e; /* --ink-dim, darkened to stay readable on the wash */
+  --rule: #e7dccf; /* --rule, warmed to match */
+  --link: #c2410c; /* --gen */
+  --mark: #fdba74; /* --gen-edge */
+  --mark-ink: #1c1917; /* --ink */
+}
+
 @theme inline {
-  --color-background: #fafaf8;
-  --color-foreground: #1a1a1a;
-  --color-muted: #6b6b6b;
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-muted: var(--dim);
   --color-accent: #2d2d2d;
-  --color-border: #e5e5e0;
+  --color-border: var(--rule);
+  --color-link: var(--link);
+  --color-mark: var(--mark);
+  --color-mark-ink: var(--mark-ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-inter);
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+  background: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
 }
 
-::selection {
-  background: #1a1a1a;
-  color: #fafaf8;
+/* Homepage ledger */
+.ledger-row {
+  cursor: pointer;
+  background-color: transparent;
+  transition: background-color 200ms;
+}
+.ledger-row:hover { background-color: color-mix(in srgb, currentColor 5%, transparent); }
+[data-theme="complier"] .ledger-row:hover { background-color: #f2eefc; }
+[data-theme="throughline"] .ledger-row:hover { background-color: #fff7ed; }
+.home :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.story {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 450ms ease, visibility 450ms;
+}
+.story[data-open] { grid-template-rows: 1fr; visibility: visible; }
+
+/* The result plays out one step at a time, after the row has opened. */
+.story-step { opacity: 0; }
+.story[data-open] .story-step {
+  opacity: 1;
+  transition: opacity 350ms ease 450ms;
+}
+.story[data-open] .story-step:nth-child(2) { transition-delay: 900ms; }
+.story[data-open] .story-step:nth-child(3) { transition-delay: 1350ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  html, .story, .ledger-row, .story[data-open] .story-step { transition: none; }
 }
 
-@media (min-width: 768px) {
-  .clip-left {
-    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
-  }
-  .clip-right {
-    clip-path: polygon(0 0, 88% 0, 100% 100%, 0 100%);
-  }
+::selection {
+  background: var(--fg);
+  color: var(--bg);
 }
 
 /* Blog markdown typography */
