@@ -121,7 +121,7 @@ html {
   --fg: #1c1917; /* --ink */
   --dim: #5d665f; /* --ink-dim, darkened to stay readable on the wash */
   --rule: #cfe3d5; /* --rule, tinted to match */
-  --link: #15803d; /* --cached */
+  --link: #137438; /* --cached, darkened to stay readable on hover */
   --mark: #fdba74; /* --gen-edge */
   --mark-ink: #1c1917; /* --ink */
 }
@@ -153,9 +153,6 @@ body {
   transition: background-color 200ms;
 }
 .ledger-row:hover { background-color: color-mix(in srgb, currentColor 5%, transparent); }
-[data-theme="complier"] .ledger-row:hover { background-color: #f2eefc; }
-[data-theme="throughline"] .ledger-row:hover { background-color: #f0fdf4; }
-[data-theme="lazyloop"] .ledger-row:hover { background-color: #f6eedb; }
 
 /*
  * An open row also takes the project's typeface and corners, and so does the
