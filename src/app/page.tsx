@@ -184,8 +184,8 @@ export default function Home() {
                 Complier: Provable Safety for Interacting AI Agents
               </h3>
               <p>
-                A gatekeeper for AI agents that won&apos;t start until its rules
-                are proven safe.
+                Safety rules for agents that interact, proven to hold whatever model
+                is behind them.
               </p>
               <p className="font-mono text-xs text-muted">
                 Ongoing undergraduate research at NUS, advised by Prof. Martin Henz
