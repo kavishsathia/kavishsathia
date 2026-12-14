@@ -226,6 +226,22 @@ export default function Home() {
           </ul>
         </section>
 
+        <section id="open-source" className="mt-24 scroll-mt-6">
+          <SectionHead title="Open source" />
+          <a
+            href="https://github.com/scylladb/seastar/pull/4037"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ledger-row flex items-baseline justify-between gap-6 border-b border-border py-3"
+          >
+            <h3 className="flex items-baseline gap-3">
+              <span className="font-semibold tracking-tight">Seastar</span>
+              <span className="font-mono text-xs text-muted">Contributor</span>
+            </h3>
+            <p className="font-mono text-xs text-muted">2026.12</p>
+          </a>
+        </section>
+
         <section id="tools" className="mt-24 scroll-mt-6">
           <SectionHead title="Tools" note="All run in your browser" />
           <ul>
