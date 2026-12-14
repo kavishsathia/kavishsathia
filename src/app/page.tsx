@@ -232,12 +232,13 @@ export default function Home() {
             href="https://github.com/scylladb/seastar/pull/4037"
             target="_blank"
             rel="noopener noreferrer"
-            className="ledger-row flex items-baseline justify-between gap-6 border-b border-border py-3"
+            className="ledger-row grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
           >
             <h3 className="flex items-baseline gap-3">
               <span className="font-semibold tracking-tight">Seastar</span>
               <span className="font-mono text-xs text-muted">Contributor</span>
             </h3>
+            <p>The C++ framework for fast servers that ScyllaDB is built on.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
         </section>
