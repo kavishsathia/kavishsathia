@@ -1,7 +1,5 @@
 export type Hackathon = {
   name: string;
-  /** The project as it was submitted. */
-  project: string;
   /** The placing, as the hackathon named it. */
   placing: string;
   /** What the placing came with. Left out when the hackathon didn't list it. */
@@ -15,7 +13,6 @@ export type Hackathon = {
 export const hackathons: Hackathon[] = [
   {
     name: "GitLab AI Hackathon",
-    project: "Gitdefender",
     placing: "Most Impactful on GitLab & Google, Grand Prize",
     prize: "$10,000",
     date: "2026.03",
@@ -23,7 +20,6 @@ export const hackathons: Hackathon[] = [
   },
   {
     name: "Elasticsearch Agent Builder Hackathon",
-    project: "Gauntlet",
     placing: "2nd Place",
     prize: "$5,000",
     date: "2026.02",
@@ -31,7 +27,6 @@ export const hackathons: Hackathon[] = [
   },
   {
     name: "Hack&Roll 2026",
-    project: "Oz",
     placing: "Top 9",
     prize: "AirPods Pro 3",
     date: "2026.01",
@@ -39,7 +34,6 @@ export const hackathons: Hackathon[] = [
   },
   {
     name: "Google AI Partner Catalyst",
-    project: "Agentic Contract Framework",
     placing: "Datadog Challenge, 3rd Place",
     prize: "$5,000",
     date: "2025.12",
@@ -47,16 +41,22 @@ export const hackathons: Hackathon[] = [
   },
   {
     name: "LifeHack 2025",
-    project: "EcoTrack",
     placing: "1st Place",
     prize: "$3,000",
     date: "2025.06",
     href: "https://devpost.com/software/ecotrack-ewmr75",
   },
   {
+    name: "26th STePS",
+    placing: "Second Place",
+    prize: "$45",
+    date: "2025.04",
+    href: "https://uvents.nus.edu.sg/event/26th-steps",
+  },
+  {
     name: "Hack&Roll 2025",
-    project: "ADHDNotes",
     placing: "Top 9",
+    prize: "AirPods Pro 2",
     date: "2025.01",
     href: "https://devpost.com/software/adhdnotes",
   },

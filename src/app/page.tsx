@@ -219,40 +219,6 @@ export default function Home() {
           </ul>
         </section>
 
-        <section id="hackathons" className="mt-24 scroll-mt-6">
-          <SectionHead title="Hackathons" note="Wins only" />
-          <ul>
-            {hackathons.map((hackathon) => (
-              <li key={hackathon.name} className="border-b border-border">
-                <a
-                  href={hackathon.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ledger-row grid items-baseline gap-x-6 gap-y-1 py-3 sm:grid-cols-[18rem_1fr_auto]"
-                >
-                  <h3 className="flex flex-col">
-                    <span className="font-semibold tracking-tight">
-                      {hackathon.name}
-                    </span>
-                    <span className="font-mono text-xs text-muted">
-                      {hackathon.project}
-                    </span>
-                  </h3>
-                  <p>
-                    {hackathon.placing}
-                    {hackathon.prize && (
-                      <span className="text-muted"> · {hackathon.prize}</span>
-                    )}
-                  </p>
-                  <p className="font-mono text-xs text-muted">
-                    {hackathon.date}
-                  </p>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section id="open-source" className="mt-24 scroll-mt-6">
           <SectionHead title="Open source" />
           <a
@@ -268,6 +234,39 @@ export default function Home() {
             <p>The C++ framework for fast servers that ScyllaDB is built on.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
+        </section>
+
+        <section id="hackathons" className="mt-24 scroll-mt-6">
+          <SectionHead title="Hackathons and competitions" />
+          {/* Columns fit their content and share the spare width evenly. */}
+          <ul className="gap-x-6 sm:grid sm:grid-cols-[auto_auto_auto] sm:justify-between">
+            {hackathons.map((hackathon) => (
+              <li
+                key={hackathon.name}
+                className="border-b border-border sm:col-span-3 sm:grid sm:grid-cols-subgrid"
+              >
+                <a
+                  href={hackathon.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ledger-row grid items-baseline gap-y-1 py-3 sm:col-span-3 sm:grid-cols-subgrid"
+                >
+                  <h3 className="font-semibold tracking-tight">
+                    {hackathon.name}
+                  </h3>
+                  <p>
+                    {hackathon.placing}
+                    {hackathon.prize && (
+                      <span className="text-muted"> · {hackathon.prize}</span>
+                    )}
+                  </p>
+                  <p className="font-mono text-xs text-muted">
+                    {hackathon.date}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="tools" className="mt-24 scroll-mt-6">
