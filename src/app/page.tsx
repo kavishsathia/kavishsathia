@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import WorkLedger from "@/components/home/WorkLedger";
 import { getAllPosts } from "@/lib/blog";
 import { experience } from "@/lib/experience";
+import { hackathons } from "@/lib/hackathons";
 import { projects } from "@/lib/projects";
 import { tools } from "@/lib/tools";
 
@@ -213,6 +214,40 @@ export default function Home() {
                 </h3>
                 <p>{job.line}</p>
                 <p className="font-mono text-xs text-muted">{job.dates}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="hackathons" className="mt-24 scroll-mt-6">
+          <SectionHead title="Hackathons" note="Wins only" />
+          <ul>
+            {hackathons.map((hackathon) => (
+              <li key={hackathon.name} className="border-b border-border">
+                <a
+                  href={hackathon.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ledger-row grid items-baseline gap-x-6 gap-y-1 py-3 sm:grid-cols-[18rem_1fr_auto]"
+                >
+                  <h3 className="flex flex-col">
+                    <span className="font-semibold tracking-tight">
+                      {hackathon.name}
+                    </span>
+                    <span className="font-mono text-xs text-muted">
+                      {hackathon.project}
+                    </span>
+                  </h3>
+                  <p>
+                    {hackathon.placing}
+                    {hackathon.prize && (
+                      <span className="text-muted"> · {hackathon.prize}</span>
+                    )}
+                  </p>
+                  <p className="font-mono text-xs text-muted">
+                    {hackathon.date}
+                  </p>
+                </a>
               </li>
             ))}
           </ul>
