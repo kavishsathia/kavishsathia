@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import InlineDecision from "./InlineDecision";
-import JetPrompt from "./JetPrompt";
 
 /**
  * What an open row shows. One idea each: what you mean, the line that says it
@@ -148,8 +147,6 @@ const Said = ({ app, children }: { app: string; children: ReactNode }) => (
 );
 
 export const stories: Record<string, Story> = {
-  jet: { scene: (open) => <JetPrompt open={open} /> },
-
   complier: {
     mean: "Publish only after a review.",
     // From examples/two-agents/review-gate.csp in the complier repo.

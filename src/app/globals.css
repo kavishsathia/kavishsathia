@@ -23,17 +23,6 @@ html {
  * The page takes the project's wash; its stronger colours stay accents.
  */
 
-/* jet: the landing page at jetcli.com */
-[data-page-theme="jet"] {
-  --bg: #0b0c0e;
-  --fg: #e6e7e9; /* --text */
-  --dim: #9198a1; /* --muted */
-  --rule: #2a2e33; /* --border-strong */
-  --link: #e6e7e9; /* its links are plain text, underlined */
-  --mark: #e6e7e9;
-  --mark-ink: #0b0c0e;
-}
-
 /* complier: website/app/_landing/landing.css */
 [data-page-theme="complier"] {
   --bg: #f2eefc; /* --purple-wash */
@@ -201,15 +190,6 @@ body {
  * name at the top. The rest of the page keeps its own: colours can fade, but a
  * font swap would make the text reflow.
  */
-[data-theme="jet"],
-[data-page-theme="jet"] .site-name {
-  --name-tracking: -0.045em;
-  --story-display: var(--font-atkinson);
-  --story-body: var(--font-atkinson);
-  --story-weight: 500;
-  --story-tracking: -0.035em;
-  --story-size: 2.75rem;
-}
 [data-theme="complier"],
 [data-page-theme="complier"] .site-name {
   --story-display: var(--font-geist-sans);
@@ -297,7 +277,6 @@ body {
 }
 
 /* These have no accent that stands out from the text. */
-[data-page-theme="jet"] header .text-link,
 [data-page-theme="sworn"] header .text-link,
 [data-page-theme="star"] header .text-link { text-decoration: underline; }
 

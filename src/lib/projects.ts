@@ -12,15 +12,6 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: "jet",
-    name: "jet",
-    date: "2026.12",
-    line: "Checks that Claude Code did what you asked.",
-    languages: "TypeScript",
-    href: "https://jetcli.com",
-    linkLabel: "jetcli.com",
-  },
-  {
     slug: "complier",
     name: "complier",
     date: "2026.12",
