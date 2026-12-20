@@ -405,7 +405,7 @@ export default function DafnyTool() {
 
       <ToolBody>
         <MainPane>
-          <div className="relative h-[60vh] lg:h-auto lg:flex-1">
+          <div className="relative h-[45vh] lg:h-auto lg:flex-1">
             <div ref={editorHost} className="absolute inset-0" />
           </div>
         </MainPane>

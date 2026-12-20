@@ -604,7 +604,7 @@ export default function UnitsTool() {
                         spellCheck={false}
                         rows={1}
                         placeholder="tool == 'read_file'"
-                        className={`resize-y ${fieldClass} py-1.5`}
+                        className={`resize-y [field-sizing:content] ${fieldClass} py-1.5`}
                       />
                       {own.map((x) => (
                         <p key={x.message} className="mt-1 font-mono text-xs text-red-700">

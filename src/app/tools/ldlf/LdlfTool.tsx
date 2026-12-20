@@ -87,7 +87,7 @@ export default function LdlfTool() {
 
       <ToolBody>
         <MainPane>
-          <div className="border-b border-border px-5 py-4">
+          <div className="shrink-0 border-b border-border px-5 py-4">
             <label htmlFor="formula" className={labelClass}>
               Formula
             </label>
@@ -111,7 +111,7 @@ export default function LdlfTool() {
             />
           </div>
 
-          <div className="flex min-h-72 flex-1 flex-col px-5 py-4">
+          <div className="flex min-h-72 flex-[1_0_auto] flex-col px-5 py-4">
             <span className={labelClass}>Automaton</span>
             <div className="flex flex-1 items-center justify-center" data-testid="tool-output">
               {automaton ? (
@@ -136,7 +136,7 @@ export default function LdlfTool() {
               <p className="text-sm">Unsatisfiable: no trace is accepted.</p>
             ) : (
               <>
-                <ul className="divide-y divide-border border-y border-border">
+                <ul className="max-h-72 divide-y divide-border overflow-y-auto border-y border-border">
                   {traces.traces.map((trace, i) => (
                     <li key={i} className="overflow-x-auto whitespace-nowrap py-1.5 font-mono text-xs">
                       {formatTrace(trace)}

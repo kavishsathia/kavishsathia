@@ -161,7 +161,7 @@ export default function LdlfMtTool() {
 
       <ToolBody>
         <MainPane>
-          <div className="border-b border-border px-5 py-4">
+          <div className="shrink-0 border-b border-border px-5 py-4">
             <label htmlFor="mt-formula" className={labelClass}>
               Formula
             </label>
@@ -185,7 +185,7 @@ export default function LdlfMtTool() {
             />
           </div>
 
-          <div className="flex min-h-72 flex-1 flex-col px-5 py-4">
+          <div className="flex min-h-72 flex-[1_0_auto] flex-col px-5 py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <span className={labelClass}>Automaton</span>
               {result && (result.prunedEdges > 0 || result.prunedStates > 0) && (
@@ -208,7 +208,7 @@ export default function LdlfMtTool() {
           </div>
 
           {result && result.predicates.length > 0 && (
-            <div className="border-t border-border px-5 py-4">
+            <div className="shrink-0 border-t border-border px-5 py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <span className={labelClass}>Alphabet</span>
                 <span className="font-mono text-xs text-muted">
@@ -286,7 +286,7 @@ export default function LdlfMtTool() {
               <p className="text-sm">Unsatisfiable: no trace is accepted.</p>
             ) : (
               <>
-                <ul className="divide-y divide-border border-y border-border">
+                <ul className="max-h-72 divide-y divide-border overflow-y-auto border-y border-border">
                   {traces.traces.map((trace, i) => (
                     <li key={i} className="overflow-x-auto whitespace-nowrap py-1.5 font-mono text-xs">
                       {trace.steps.length === 0

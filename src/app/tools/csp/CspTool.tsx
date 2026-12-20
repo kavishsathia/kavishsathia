@@ -352,7 +352,7 @@ export default function CspTool() {
 
       <ToolBody>
         <MainPane>
-          <div className="relative h-[55vh] lg:h-auto lg:flex-1">
+          <div className="relative h-[45vh] lg:h-auto lg:flex-1">
             <div ref={editorHost} className="absolute inset-0" />
           </div>
         </MainPane>
