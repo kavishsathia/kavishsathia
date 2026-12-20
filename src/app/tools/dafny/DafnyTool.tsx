@@ -25,6 +25,22 @@ import {
   type VerifyOutcome,
 } from "@/lib/dafny/engine";
 import { dafnyLanguage } from "@/lib/dafny/language";
+import { ShieldCheck } from "lucide-react";
+import { decodeShare, editorTheme, encodeShare } from "@/components/tools/editor";
+import {
+  Empty,
+  Examples,
+  ExternalLink,
+  MainPane,
+  PrimaryButton,
+  Section,
+  ShareButton,
+  SidePane,
+  ToolBody,
+  Toolbar,
+  Verdict,
+} from "@/components/tools/kit";
+import { getTool } from "@/lib/tools";
 
 const DEFAULT_PROGRAM = `method Max(a: int, b: int) returns (m: int)
   ensures m >= a && m >= b
@@ -35,7 +51,7 @@ const DEFAULT_PROGRAM = `method Max(a: int, b: int) returns (m: int)
 
 const examples = [
   {
-    label: "first proof",
+    label: "max of two",
     program: DEFAULT_PROGRAM,
   },
   {
@@ -112,99 +128,7 @@ method ComputeFib(n: nat) returns (f: nat)
   },
 ];
 
-/** Site-palette editor chrome. */
-const editorTheme = EditorView.theme({
-  "&": {
-    height: "100%",
-    fontSize: "13.5px",
-    backgroundColor: "transparent",
-  },
-  ".cm-scroller": {
-    fontFamily: "var(--font-geist-mono)",
-    lineHeight: "1.65",
-    overflow: "auto",
-  },
-  ".cm-content": {
-    padding: "16px 0",
-    caretColor: "#1a1a1a",
-  },
-  "&.cm-focused": { outline: "none" },
-  ".cm-line": { padding: "0 16px" },
-  ".cm-gutters": {
-    backgroundColor: "transparent",
-    color: "#c9c9c2",
-    border: "none",
-    paddingLeft: "8px",
-  },
-  ".cm-lineNumbers .cm-gutterElement": { minWidth: "3ch" },
-  ".cm-activeLine": { backgroundColor: "rgba(229, 229, 224, 0.35)" },
-  ".cm-activeLineGutter": {
-    backgroundColor: "transparent",
-    color: "#6b6b6b",
-  },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-    backgroundColor: "rgba(26, 26, 26, 0.08)",
-  },
-  ".cm-cursor": { borderLeftColor: "#1a1a1a" },
-  ".cm-lintRange-error": {
-    backgroundImage: "none",
-    textDecoration: "underline wavy #b91c1c 1px",
-    textUnderlineOffset: "4px",
-  },
-  ".cm-lintRange-warning": {
-    backgroundImage: "none",
-    textDecoration: "underline wavy #a16207 1px",
-    textUnderlineOffset: "4px",
-  },
-  ".cm-gutter-lint": { width: "12px" },
-  ".cm-gutter-lint .cm-gutterElement": {
-    padding: "0",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ".cm-lint-marker": {
-    content: "none",
-    width: "6px",
-    height: "6px",
-    borderRadius: "50%",
-    backgroundColor: "#b91c1c",
-  },
-  ".cm-lint-marker-warning": { backgroundColor: "#a16207" },
-  ".cm-lint-marker svg, .cm-lint-marker path": { display: "none" },
-  ".cm-tooltip": {
-    backgroundColor: "#fafaf8",
-    border: "1px solid #e5e5e0",
-    fontFamily: "var(--font-geist-mono)",
-    fontSize: "12px",
-    color: "#1a1a1a",
-    maxWidth: "480px",
-  },
-  ".cm-tooltip-lint": { padding: "2px" },
-  ".cm-diagnostic": { borderLeft: "2px solid #b91c1c", padding: "4px 8px" },
-  ".cm-diagnostic-warning": { borderLeftColor: "#a16207" },
-});
-
 type EngineStatus = "loading-dafny" | "loading-z3" | "ready" | "failed";
-
-// URL-safe base64 for the ?code= sharing param.
-function encodeShare(source: string): string {
-  const bytes = new TextEncoder().encode(source);
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function decodeShare(param: string): string | null {
-  try {
-    const binary = atob(param.replace(/-/g, "+").replace(/_/g, "/"));
-    return new TextDecoder().decode(
-      Uint8Array.from(binary, (c) => c.charCodeAt(0)),
-    );
-  } catch {
-    return null;
-  }
-}
 
 function toCmDiagnostics(state: EditorState, diags: DafnyDiagnostic[]): Diagnostic[] {
   const doc = state.doc;
@@ -246,7 +170,7 @@ export default function DafnyTool() {
   const [verifying, setVerifying] = useState(false);
   const [result, setResult] = useState<VerifyOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [loaded, setLoaded] = useState<string | null>(examples[0].label);
 
   /** Push diagnostics into the editor iff the doc still matches `source`. */
   const applyInline = useCallback((source: string, diags: DafnyDiagnostic[]) => {
@@ -350,6 +274,7 @@ export default function DafnyTool() {
     if (!editorHost.current || viewRef.current) return;
     const shared = new URLSearchParams(window.location.search).get("code");
     const initialDoc = (shared && decodeShare(shared)) || DEFAULT_PROGRAM;
+    if (initialDoc !== DEFAULT_PROGRAM) setTimeout(() => setLoaded(null), 0);
     const view = new EditorView({
       parent: editorHost.current,
       state: EditorState.create({
@@ -382,6 +307,7 @@ export default function DafnyTool() {
           ]),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
+              setLoaded(null);
               scheduleLiveRef.current(update.state.doc.toString());
             }
           }),
@@ -424,130 +350,113 @@ export default function DafnyTool() {
     };
   }, []);
 
-  const copyLink = useCallback(async () => {
+  const prepareLink = useCallback(() => {
     const view = viewRef.current;
-    if (!view) return;
-    syncUrl(view.state.doc.toString());
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard can be denied; the address bar still has the link.
-    }
+    if (view) syncUrl(view.state.doc.toString());
   }, [syncUrl]);
 
-  const loadExample = useCallback((program: string) => {
+  const loadExample = useCallback((example: { label: string; program: string }) => {
     const view = viewRef.current;
     if (!view) return;
     view.dispatch({
-      changes: { from: 0, to: view.state.doc.length, insert: program },
+      changes: { from: 0, to: view.state.doc.length, insert: example.program },
     });
+    setLoaded(example.label);
     setResult(null);
     setError(null);
     view.focus();
   }, []);
 
+  const loading = engineStatus === "loading-dafny" || engineStatus === "loading-z3";
   const statusText =
     engineStatus === "loading-dafny"
-      ? "loading dafny (~10 MB, cached)…"
+      ? "loading Dafny (~10 MB, cached after)"
       : engineStatus === "loading-z3"
-        ? "loading z3 (~34 MB, cached)…"
-        : engineStatus === "failed"
-          ? ""
-          : verifying
-            ? "verifying…"
-            : "";
+        ? "loading Z3 (~34 MB, cached after)"
+        : null;
+
+  const jumpTo = (line: number, column: number) => {
+    const view = viewRef.current;
+    if (!view || line < 1 || line > view.state.doc.lines) return;
+    const pos = view.state.doc.line(line).from + Math.max(0, column - 1);
+    view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
+    view.focus();
+  };
 
   return (
-    <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-      {/* Editor */}
-      <div className="flex-1 min-w-0 min-h-[45vh] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-border relative">
-        <div ref={editorHost} className="absolute inset-0" />
-      </div>
+    <>
+      <Toolbar hint={getTool("dafny").hint}>
+        {statusText && <span className="font-mono text-xs text-muted">{statusText}</span>}
+        <ShareButton prepare={prepareLink} />
+        <PrimaryButton
+          icon={ShieldCheck}
+          pending={loading || verifying}
+          shortcut
+          disabled={engineStatus !== "ready" || verifying}
+          onClick={() => {
+            const view = viewRef.current;
+            if (view) void runVerifyRef.current(view.state.doc.toString());
+          }}
+          data-testid="tool-run"
+        >
+          {verifying ? "Verifying" : loading ? "Loading" : "Verify"}
+        </PrimaryButton>
+      </Toolbar>
 
-      {/* Side panel */}
-      <div className="lg:w-[26rem] xl:w-[30rem] shrink-0 flex flex-col min-h-0 overflow-y-auto">
-        {/* Verdict */}
-        <div className="px-6 py-5 border-b border-border">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-mono text-xs tracking-wider text-muted">
-              VERDICT
-            </span>
-            {statusText && (
-              <span className="font-mono text-xs text-muted">{statusText}</span>
-            )}
+      <ToolBody>
+        <MainPane>
+          <div className="relative h-[45vh] lg:h-auto lg:flex-1">
+            <div ref={editorHost} className="absolute inset-0" />
           </div>
-          <div className="mt-3">
+        </MainPane>
+
+        <SidePane>
+          <Section title="Result" data-testid="tool-output">
             {result ? (
               <div className="space-y-3">
-                <p className="font-mono text-sm">
-                  {result.ok ? (
-                    <span>
-                      verified
-                      <span className="text-muted">
-                        {" "}
-                        — {result.verified} proof obligation
-                        {result.verified === 1 ? "" : "s"} discharged
-                      </span>
+                {result.ok ? (
+                  <Verdict tone="ok">
+                    Verified{" "}
+                    <span className="font-normal text-muted">
+                      · {result.verified} proof obligation{result.verified === 1 ? "" : "s"}
                     </span>
-                  ) : result.error ? (
-                    <span className="text-muted">
-                      did not verify — {result.error}
-                    </span>
-                  ) : (
-                    <span className="text-muted">
-                      did not verify —{" "}
-                      {[
-                        result.errors > 0 &&
-                          `${result.errors} error${result.errors === 1 ? "" : "s"}`,
-                        result.timeouts > 0 &&
-                          `${result.timeouts} timeout${result.timeouts === 1 ? "" : "s"}`,
-                        result.inconclusive > 0 &&
-                          `${result.inconclusive} inconclusive`,
-                      ]
-                        .filter(Boolean)
-                        .join(", ")}
-                      {result.verified > 0 &&
-                        `; ${result.verified} obligation${
-                          result.verified === 1 ? "" : "s"
-                        } still verified`}
-                    </span>
-                  )}
-                </p>
+                  </Verdict>
+                ) : (
+                  <Verdict
+                    tone="bad"
+                    detail={
+                      result.error
+                        ? result.error
+                        : [
+                            result.errors > 0 && `${result.errors} error${result.errors === 1 ? "" : "s"}`,
+                            result.timeouts > 0 && `${result.timeouts} timeout${result.timeouts === 1 ? "" : "s"}`,
+                            result.inconclusive > 0 && `${result.inconclusive} inconclusive`,
+                            result.verified > 0 &&
+                              `${result.verified} obligation${result.verified === 1 ? "" : "s"} verified`,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")
+                    }
+                  >
+                    Did not verify
+                  </Verdict>
+                )}
 
                 {result.diagnostics.length > 0 && (
-                  <ul className="divide-y divide-border border-t border-border">
+                  <ul className="divide-y divide-border border-y border-border">
                     {result.diagnostics.map((d, i) => (
-                      <li key={i} className="py-3">
+                      <li key={i} className="py-2.5">
                         <p className="font-mono text-xs leading-relaxed">
                           <button
-                            className="text-muted hover:text-foreground transition-colors"
-                            onClick={() => {
-                              const view = viewRef.current;
-                              if (!view || d.line < 1 || d.line > view.state.doc.lines)
-                                return;
-                              const pos =
-                                view.state.doc.line(d.line).from +
-                                Math.max(0, d.column - 1);
-                              view.dispatch({
-                                selection: { anchor: pos },
-                                scrollIntoView: true,
-                              });
-                              view.focus();
-                            }}
+                            className="text-link hover:underline underline-offset-4"
+                            onClick={() => jumpTo(d.line, d.column)}
                           >
                             {d.line}:{d.column}
                           </button>{" "}
-                          <span className={d.severity === 1 ? "" : "text-muted"}>
-                            {d.message}
-                          </span>
+                          <span className={d.severity === 1 ? "" : "text-muted"}>{d.message}</span>
                         </p>
                         {d.related.map((r, j) => (
-                          <p
-                            key={j}
-                            className="font-mono text-xs text-muted mt-1 pl-4 leading-relaxed"
-                          >
+                          <p key={j} className="mt-1 pl-4 font-mono text-xs leading-relaxed text-muted">
                             {r.line}:{r.column} {r.message}
                           </p>
                         ))}
@@ -557,92 +466,33 @@ export default function DafnyTool() {
                 )}
               </div>
             ) : error ? (
-              <p className="font-mono text-sm text-muted leading-relaxed">{error}</p>
+              <p className="font-mono text-sm text-red-700">{error}</p>
             ) : (
-              <p className="font-mono text-sm text-muted">
+              <Empty>
                 {engineStatus === "failed"
-                  ? "the engine failed to load — check your connection and reload"
+                  ? "The verifier failed to load. Check your connection and reload."
                   : engineStatus === "ready"
-                    ? "verifying…"
-                    : "warming up — verification starts automatically"}
-              </p>
+                    ? "Verifying…"
+                    : "Loading the verifier. The example verifies as soon as it's ready."}
+              </Empty>
             )}
-          </div>
-        </div>
+          </Section>
 
-        {/* Examples */}
-        <div className="px-6 py-5 border-b border-border">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-mono text-xs tracking-wider text-muted">
-              EXAMPLES
-            </span>
-            <button
-              onClick={copyLink}
-              className="font-mono text-xs text-muted hover:text-foreground transition-colors"
-            >
-              {copied ? "link copied" : "share this program"}
-            </button>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {examples.map((example) => (
-              <button
-                key={example.label}
-                onClick={() => loadExample(example.program)}
-                className="font-mono text-xs text-muted border border-border px-2 py-1 hover:border-muted hover:text-foreground transition-colors"
-              >
-                {example.label}
-              </button>
-            ))}
-          </div>
-        </div>
+          <Section title="Examples">
+            <Examples examples={examples} active={loaded} onPick={loadExample} />
+          </Section>
 
-        {/* About */}
-        <div className="px-6 py-5">
-          <span className="font-mono text-xs tracking-wider text-muted">
-            WHAT THIS IS
-          </span>
-          <p className="mt-3 text-sm leading-relaxed text-accent">
-            The actual{" "}
-            <a
-              href="https://dafny.org"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-muted transition-colors"
-            >
-              Dafny
-            </a>{" "}
-            verifier — Dafny 4.11 and{" "}
-            <a
-              href="https://github.com/boogie-org/boogie"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-muted transition-colors"
-            >
-              Boogie
-            </a>{" "}
-            3.5.5, the same assemblies the CLI runs — executing on the .NET
-            runtime compiled to WebAssembly. Boogie normally pipes SMT-LIB to a{" "}
-            <a
-              href="https://github.com/Z3Prover/z3"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-muted transition-colors"
-            >
-              Z3
-            </a>{" "}
-            subprocess; here that pipe is rerouted into Z3 wasm. Everything —
-            parsing, resolution, verification-condition generation, solving —
-            happens on your machine.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-accent">
-            It verifies as you type: parse and type errors appear inline
-            almost immediately, and the full pipeline — every proof obligation
-            discharged by Z3, with a 15-second solver limit each — re-runs
-            whenever you pause. If it verifies, that&apos;s a proof about all
-            inputs — not a test suite.
-          </p>
-        </div>
-      </div>
-    </div>
+          <Section title="About" className="border-b-0">
+            <p className="text-sm text-muted">
+              <ExternalLink href="https://dafny.org">Dafny</ExternalLink> 4.11 and{" "}
+              <ExternalLink href="https://github.com/boogie-org/boogie">Boogie</ExternalLink> 3.5.5 on the .NET
+              runtime compiled to WebAssembly, with{" "}
+              <ExternalLink href="https://github.com/Z3Prover/z3">Z3</ExternalLink> as the solver. Each proof
+              obligation gets 15 seconds. Click a line number to jump to it.
+            </p>
+          </Section>
+        </SidePane>
+      </ToolBody>
+    </>
   );
 }

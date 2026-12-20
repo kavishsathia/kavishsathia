@@ -1,75 +1,39 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import mermaid from "mermaid";
+import { Workflow } from "lucide-react";
+import AutomatonDiagram from "@/components/tools/AutomatonDiagram";
 import {
-  EngineUnavailableError,
-  preload,
-  toMermaid,
-  translate,
-  type Automaton,
-} from "@/lib/ldlf/engine";
+  Code,
+  Empty,
+  Examples,
+  ExternalLink,
+  MainPane,
+  PrimaryButton,
+  Section,
+  SidePane,
+  ToolBody,
+  Toolbar,
+  fieldClass,
+  labelClass,
+} from "@/components/tools/kit";
+import { EngineUnavailableError, preload, toMermaid, translate, type Automaton } from "@/lib/ldlf/engine";
 import { enumerateTraces, formatTrace } from "@/lib/ldlf/traces";
+import { getTool } from "@/lib/tools";
 
 const MAX_REPEAT = 2;
 
-mermaid.initialize({
-  startOnLoad: false,
-  theme: "base",
-  themeVariables: {
-    primaryColor: "#e5e5e0",
-    primaryTextColor: "#1a1a1a",
-    primaryBorderColor: "#6b6b6b",
-    lineColor: "#6b6b6b",
-    secondaryColor: "#fafaf8",
-    tertiaryColor: "#fafaf8",
-    background: "#fafaf8",
-    mainBkg: "#e5e5e0",
-    nodeBorder: "#6b6b6b",
-    fontFamily: "var(--font-geist-sans)",
-    fontSize: "14px",
-  },
-});
-
 const examples = [
-  { label: "eventually b", formula: "<true*;b>end" },
   { label: "a then eventually b", formula: "<true*;a;true*;b>end" },
+  { label: "eventually b", formula: "<true*;b>end" },
   { label: "always a", formula: "[true*;!a]ff" },
   { label: "even length", formula: "<(true;true)*>end" },
   { label: "request then response", formula: "<true*;(!request + true*;response)>end" },
 ];
 
-let diagramCounter = 0;
-
-function Diagram({ chart }: { chart: string }) {
-  const [svg, setSvg] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    const id = `ldlf-dfa-${diagramCounter++}`;
-    mermaid
-      .render(id, chart)
-      .then(({ svg }) => {
-        if (!cancelled) setSvg(svg);
-      })
-      .catch(() => {
-        if (!cancelled) setSvg("");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [chart]);
-
-  return (
-    <div
-      className="flex justify-center py-4"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
-  );
-}
-
 export default function LdlfTool() {
-  const [formula, setFormula] = useState("<true*;a;true*;b>end");
+  const [formula, setFormula] = useState(examples[0].formula);
+  const [loaded, setLoaded] = useState<string | null>(examples[0].label);
   const [automaton, setAutomaton] = useState<Automaton | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -80,22 +44,16 @@ export default function LdlfTool() {
     [automaton],
   );
 
-  // Fetch the wasm as soon as the page is interactive so the first translate
-  // doesn't pay for the download.
-  useEffect(() => {
-    preload();
-  }, []);
-
-  async function run() {
+  async function run(source: string) {
     setPending(true);
     setError(null);
     try {
-      setAutomaton(await translate(formula));
+      setAutomaton(await translate(source));
     } catch (e) {
       setAutomaton(null);
       setError(
         e instanceof EngineUnavailableError
-          ? "engine-unavailable"
+          ? "Couldn't load the WebAssembly engine. Check your connection and try again."
           : e instanceof Error
             ? e.message
             : "Something went wrong.",
@@ -105,131 +63,138 @@ export default function LdlfTool() {
     }
   }
 
-  return (
-    <div className="space-y-8">
-      {/* Input */}
-      <div>
-        <label
-          htmlFor="formula"
-          className="font-mono text-xs tracking-wider text-muted"
-        >
-          FORMULA
-        </label>
-        <textarea
-          id="formula"
-          ref={inputRef}
-          value={formula}
-          onChange={(e) => setFormula(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-              e.preventDefault();
-              run();
-            }
-          }}
-          spellCheck={false}
-          rows={3}
-          className="mt-2 w-full resize-y border border-border bg-white/50 px-4 py-3 font-mono text-sm leading-relaxed outline-none focus:border-muted transition-colors"
-        />
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button
-            onClick={run}
-            disabled={pending || formula.trim() === ""}
-            className="font-mono text-xs border border-border px-3 py-1.5 hover:border-muted hover:text-foreground text-muted transition-colors disabled:opacity-40 disabled:hover:border-border"
-          >
-            {pending ? "translating…" : "translate →"}
-          </button>
-          <span className="font-mono text-xs text-muted">⌘↵</span>
-        </div>
-      </div>
+  // The engine is small, so the loaded example is translated straight away.
+  useEffect(() => {
+    preload();
+    void run(examples[0].formula);
+    // Once, on mount.
+  }, []);
 
-      {/* Examples */}
-      <div>
-        <span className="font-mono text-xs tracking-wider text-muted">
-          EXAMPLES
-        </span>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {examples.map((example) => (
-            <button
-              key={example.formula}
-              onClick={() => {
-                setFormula(example.formula);
+  return (
+    <>
+      <Toolbar hint={getTool("ldlf").hint}>
+        <PrimaryButton
+          icon={Workflow}
+          pending={pending}
+          shortcut
+          onClick={() => run(formula)}
+          disabled={pending || formula.trim() === ""}
+          data-testid="tool-run"
+        >
+          {pending ? "Translating" : "Translate"}
+        </PrimaryButton>
+      </Toolbar>
+
+      <ToolBody>
+        <MainPane>
+          <div className="shrink-0 border-b border-border px-5 py-4">
+            <label htmlFor="formula" className={labelClass}>
+              Formula
+            </label>
+            <textarea
+              id="formula"
+              ref={inputRef}
+              value={formula}
+              onChange={(e) => {
+                setFormula(e.target.value);
+                setLoaded(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  void run(formula);
+                }
+              }}
+              spellCheck={false}
+              rows={2}
+              className={`mt-2 resize-y ${fieldClass}`}
+            />
+          </div>
+
+          <div className="flex min-h-72 flex-[1_0_auto] flex-col px-5 py-4">
+            <span className={labelClass}>Automaton</span>
+            <div className="flex flex-1 items-center justify-center" data-testid="tool-output">
+              {automaton ? (
+                <AutomatonDiagram chart={toMermaid(automaton)} />
+              ) : error ? (
+                <p className="max-w-md text-center font-mono text-sm text-red-700">{error}</p>
+              ) : (
+                <Empty>{pending ? "Translating…" : "Press Translate to build the automaton."}</Empty>
+              )}
+            </div>
+          </div>
+        </MainPane>
+
+        <SidePane>
+          <Section
+            title="Accepted traces"
+            aside={traces && <span className="font-mono text-xs text-muted">loops up to {MAX_REPEAT}×</span>}
+          >
+            {!traces ? (
+              <Empty>The shortest traces the automaton accepts show here.</Empty>
+            ) : traces.traces.length === 0 ? (
+              <p className="text-sm">Unsatisfiable: no trace is accepted.</p>
+            ) : (
+              <>
+                <ul className="max-h-72 divide-y divide-border overflow-y-auto border-y border-border">
+                  {traces.traces.map((trace, i) => (
+                    <li key={i} className="overflow-x-auto whitespace-nowrap py-1.5 font-mono text-xs">
+                      {formatTrace(trace)}
+                    </li>
+                  ))}
+                  {traces.truncated && <li className="py-1.5 font-mono text-xs text-muted">…</li>}
+                </ul>
+                <p className="mt-2 text-xs text-muted">
+                  Shortest first. Each step is the edge condition taken; <Code>ε</Code> is the empty trace.
+                </p>
+              </>
+            )}
+          </Section>
+
+          <Section title="Examples">
+            <Examples
+              examples={examples}
+              active={loaded}
+              onPick={(ex) => {
+                setFormula(ex.formula);
+                setLoaded(ex.label);
+                void run(ex.formula);
                 inputRef.current?.focus();
               }}
-              className="font-mono text-xs text-muted border border-border px-2 py-1 hover:border-muted hover:text-foreground transition-colors"
-            >
-              {example.label}
-            </button>
-          ))}
-        </div>
-      </div>
+            />
+          </Section>
 
-      {/* Output */}
-      <div>
-        <span className="font-mono text-xs tracking-wider text-muted">
-          AUTOMATON
-        </span>
-        <div className="mt-2 border border-border min-h-[200px] flex items-center justify-center px-6 py-8">
-          {automaton ? (
-            <Diagram chart={toMermaid(automaton)} />
-          ) : error === "engine-unavailable" ? (
-            <p className="text-sm text-muted text-center max-w-sm leading-relaxed">
-              Couldn&apos;t load the WebAssembly engine. Check your connection
-              and try again.
+          <Section title="Syntax" className="border-b-0">
+            <dl className="space-y-2 text-sm">
+              <div>
+                <dt className="font-medium">Formulas</dt>
+                <dd className="text-muted">
+                  <Code>tt</Code> <Code>ff</Code> <Code>end</Code> <Code>last</Code>, <Code>&lt;ρ&gt;φ</Code> (some
+                  path), <Code>[ρ]φ</Code> (every path), joined with <Code>!</Code> <Code>&amp;</Code> <Code>|</Code>{" "}
+                  <Code>-&gt;</Code> <Code>&lt;-&gt;</Code>.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium">Paths</dt>
+                <dd className="text-muted">
+                  Steps like <Code>a</Code>, <Code>!a &amp; b</Code> or <Code>true</Code>, joined with <Code>;</Code>{" "}
+                  (then), <Code>+</Code> (or), <Code>*</Code> (repeat) and <Code>φ?</Code> (test).
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium">Note</dt>
+                <dd className="text-muted">
+                  A bare proposition is a step, so &ldquo;eventually b&rdquo; is <Code>&lt;true*;b&gt;end</Code>.
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-xs text-muted">
+              Runs <ExternalLink href="https://github.com/whitemech/lydia">Lydia</ExternalLink>, compiled to
+              WebAssembly.
             </p>
-          ) : error ? (
-            <p className="font-mono text-sm text-muted text-center">{error}</p>
-          ) : (
-            <p className="font-mono text-sm text-muted">
-              nothing translated yet
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Accepted traces */}
-      {traces && (
-        <div>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-mono text-xs tracking-wider text-muted">
-              ACCEPTED TRACES
-            </span>
-            <span className="font-mono text-xs text-muted">
-              loops unrolled up to {MAX_REPEAT}×
-            </span>
-          </div>
-
-          <div className="mt-2 border border-border px-4 py-3">
-            {traces.traces.length === 0 ? (
-              <p className="font-mono text-sm text-muted py-4 text-center">
-                unsatisfiable — no trace is accepted
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {traces.traces.map((trace, i) => (
-                  <li
-                    key={i}
-                    className="font-mono text-xs py-2 overflow-x-auto whitespace-nowrap"
-                  >
-                    {formatTrace(trace)}
-                  </li>
-                ))}
-                {traces.truncated && (
-                  <li className="font-mono text-xs py-2 text-muted">…</li>
-                )}
-              </ul>
-            )}
-          </div>
-
-          {traces.truncated && traces.traces.length > 0 && (
-            <p className="mt-2 text-xs text-muted leading-relaxed">
-              Cut off where a loop would repeat more than {MAX_REPEAT} times.
-              Traces are listed shortest first; each step is the edge condition
-              taken, and{" "}
-              <code className="font-mono">ε</code> is the empty trace.
-            </p>
-          )}
-        </div>
-      )}
-    </div>
+          </Section>
+        </SidePane>
+      </ToolBody>
+    </>
   );
 }

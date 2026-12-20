@@ -111,7 +111,7 @@ test("the fallback event must be distinct from every explicit event", async () =
     "fallback event fs.write is also emitted by write; it must be a distinct CSP event",
   );
   await expect(page.getByTestId("units-prove")).toBeDisabled();
-  await expect(page.getByTestId("units-coverage-status")).toHaveText("fix the errors above — nothing checked");
+  await expect(page.getByTestId("units-coverage-status")).toHaveText("fix the errors in the inputs — nothing checked");
   await fallback.fill("other");
   await expect(page.getByTestId("units-prove")).toBeEnabled();
 });
@@ -222,7 +222,7 @@ test("an undeclared variable or a non-bool predicate is an error, never disjoint
 test("a share link restores the workbench, fallback included; old links get the default", async ({ browser }) => {
   await page.getByTestId("units-example-boundaries").click();
   await page.getByLabel("fallback CSP event").fill("rest");
-  await page.getByText("share this workbench").click();
+  await page.getByRole("button", { name: "Copy link" }).click();
   const url = page.url();
   expect(url).toContain("?w=");
   const context = await browser.newContext();

@@ -17,6 +17,26 @@ import { lintGutter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { cspLanguage } from "@/lib/csp/language";
 import { checkSyntax, checkTrace, type CheckResult } from "@/lib/csp/verify";
 import type { Loc } from "@/lib/csp/ast";
+import { ListChecks } from "lucide-react";
+import { decodeShare, editorTheme, encodeShare } from "@/components/tools/editor";
+import {
+  Chip,
+  Code,
+  Empty,
+  Examples,
+  ExternalLink,
+  MainPane,
+  PrimaryButton,
+  Section,
+  ShareButton,
+  SidePane,
+  ToolBody,
+  Toolbar,
+  Verdict,
+  fieldClass,
+  labelClass,
+} from "@/components/tools/kit";
+import { getTool } from "@/lib/tools";
 
 type Example = { label: string; model: string; proc: string; trace: string };
 
@@ -131,79 +151,6 @@ Counted() = Lockstep() || Counter();`,
   },
 ];
 
-/** Site-palette editor chrome. */
-const editorTheme = EditorView.theme({
-  "&": { height: "100%", fontSize: "13.5px", backgroundColor: "transparent" },
-  ".cm-scroller": {
-    fontFamily: "var(--font-geist-mono)",
-    lineHeight: "1.65",
-    overflow: "auto",
-  },
-  ".cm-content": { padding: "16px 0", caretColor: "#1a1a1a" },
-  "&.cm-focused": { outline: "none" },
-  ".cm-line": { padding: "0 16px" },
-  ".cm-gutters": {
-    backgroundColor: "transparent",
-    color: "#c9c9c2",
-    border: "none",
-    paddingLeft: "8px",
-  },
-  ".cm-lineNumbers .cm-gutterElement": { minWidth: "3ch" },
-  ".cm-activeLine": { backgroundColor: "rgba(229, 229, 224, 0.35)" },
-  ".cm-activeLineGutter": { backgroundColor: "transparent", color: "#6b6b6b" },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-    backgroundColor: "rgba(26, 26, 26, 0.08)",
-  },
-  ".cm-cursor": { borderLeftColor: "#1a1a1a" },
-  ".cm-lintRange-error": {
-    backgroundImage: "none",
-    textDecoration: "underline wavy #b91c1c 1px",
-    textUnderlineOffset: "4px",
-  },
-  ".cm-gutter-lint": { width: "12px" },
-  ".cm-gutter-lint .cm-gutterElement": {
-    padding: "0",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ".cm-lint-marker": {
-    content: "none",
-    width: "6px",
-    height: "6px",
-    borderRadius: "50%",
-    backgroundColor: "#b91c1c",
-  },
-  ".cm-lint-marker svg, .cm-lint-marker path": { display: "none" },
-  ".cm-tooltip": {
-    backgroundColor: "#fafaf8",
-    border: "1px solid #e5e5e0",
-    fontFamily: "var(--font-geist-mono)",
-    fontSize: "12px",
-    color: "#1a1a1a",
-    maxWidth: "480px",
-  },
-  ".cm-tooltip-lint": { padding: "2px" },
-  ".cm-diagnostic": { borderLeft: "2px solid #b91c1c", padding: "4px 8px" },
-});
-
-// URL-safe base64 for the sharing params.
-function encodeShare(source: string): string {
-  const bytes = new TextEncoder().encode(source);
-  let binary = "";
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function decodeShare(param: string): string | null {
-  try {
-    const binary = atob(param.replace(/-/g, "+").replace(/_/g, "/"));
-    return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
-  } catch {
-    return null;
-  }
-}
-
 function toDiagnostic(state: EditorState, message: string, loc?: Loc): Diagnostic[] {
   if (!loc) return [];
   const len = state.doc.length;
@@ -225,7 +172,7 @@ export default function CspTool() {
   const [procTouched, setProcTouched] = useState(false);
   const [processes, setProcesses] = useState<string[]>([]);
   const [result, setResult] = useState<CheckResult | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [loaded, setLoaded] = useState<string | null>(DEFAULT.label);
 
   // Mirrors of the inputs for the debounced checker, which runs outside render.
   const traceState = useRef(trace);
@@ -324,7 +271,10 @@ export default function CspTool() {
             ...historyKeymap,
           ]),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) schedule();
+            if (update.docChanged) {
+              setLoaded(null);
+              schedule();
+            }
           }),
         ],
       }),
@@ -336,6 +286,7 @@ export default function CspTool() {
       const p = params.get("p");
       const dt = t ? decodeShare(t) : null;
       const dp = p ? decodeShare(p) : null;
+      if (m || dt !== null) setLoaded(null);
       if (dt !== null) setTrace(dt);
       if (dp !== null) {
         setProc(dp);
@@ -366,18 +317,8 @@ export default function CspTool() {
     setTrace(ex.trace);
     setProc(ex.proc);
     setProcTouched(false);
+    setLoaded(ex.label);
   }, []);
-
-  const copyLink = useCallback(async () => {
-    syncUrl();
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard can be denied; the address bar still has the link.
-    }
-  }, [syncUrl]);
 
   /** Extend the accepted prefix of the trace with an enabled event. */
   const appendEvent = useCallback(
@@ -401,73 +342,76 @@ export default function CspTool() {
   const hasVars = result?.states.some((s) => s.vars.length > 0 || s.chans.length > 0);
 
   return (
-    <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-      {/* Model editor */}
-      <div className="flex-1 min-w-0 min-h-[40vh] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-border relative">
-        <div ref={editorHost} className="absolute inset-0" />
-      </div>
+    <>
+      <Toolbar hint={getTool("csp").hint}>
+        <ShareButton prepare={syncUrl} />
+        <PrimaryButton icon={ListChecks} shortcut onClick={run} data-testid="tool-run">
+          Check
+        </PrimaryButton>
+      </Toolbar>
 
-      {/* Side panel */}
-      <div className="lg:w-[26rem] xl:w-[30rem] shrink-0 flex flex-col min-h-0 overflow-y-auto">
-        {/* Trace input */}
-        <div className="px-6 py-5 border-b border-border">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-mono text-xs tracking-wider text-muted">TRACE</span>
-            <span className="font-mono text-xs text-muted">checks as you type · ⌘↵</span>
+      <ToolBody>
+        <MainPane>
+          <div className="relative h-[45vh] lg:h-auto lg:flex-1">
+            <div ref={editorHost} className="absolute inset-0" />
           </div>
-          <textarea
-            ref={traceRef}
-            value={trace}
-            onChange={(e) => setTrace(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault();
-                run();
-              }
-            }}
-            spellCheck={false}
-            rows={3}
-            placeholder="get.0.1, get.0.0, eat.0"
-            className="mt-3 w-full resize-y border border-border bg-white/50 px-3 py-2 font-mono text-sm leading-relaxed outline-none focus:border-muted transition-colors"
-          />
-          <div className="mt-3 flex items-center gap-3">
-            <label htmlFor="proc" className="font-mono text-xs text-muted shrink-0">
-              of process
-            </label>
-            <input
-              id="proc"
-              list="proc-list"
-              value={proc}
+        </MainPane>
+
+        <SidePane>
+          <Section title="Trace">
+            <textarea
+              ref={traceRef}
+              aria-label="trace"
+              value={trace}
               onChange={(e) => {
-                setProc(e.target.value);
-                setProcTouched(true);
+                setTrace(e.target.value);
+                setLoaded(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  run();
+                }
               }}
               spellCheck={false}
-              className="min-w-0 flex-1 border border-border bg-white/50 px-3 py-1.5 font-mono text-sm outline-none focus:border-muted transition-colors"
+              rows={3}
+              placeholder="get.0.1, get.0.0, eat.0"
+              className={`resize-y ${fieldClass}`}
             />
-            <datalist id="proc-list">
-              {processes.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
-          </div>
-        </div>
+            <div className="mt-3 flex items-center gap-3">
+              <label htmlFor="proc" className={`${labelClass} shrink-0`}>
+                Process
+              </label>
+              <input
+                id="proc"
+                list="proc-list"
+                value={proc}
+                onChange={(e) => {
+                  setProc(e.target.value);
+                  setProcTouched(true);
+                }}
+                spellCheck={false}
+                className={`min-w-0 flex-1 ${fieldClass} py-1.5`}
+              />
+              <datalist id="proc-list">
+                {processes.map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
+            </div>
+          </Section>
 
-        {/* Verdict */}
-        <div className="px-6 py-5 border-b border-border">
-          <span className="font-mono text-xs tracking-wider text-muted">VERDICT</span>
-          <div className="mt-3">
+          <Section title="Result" data-testid="tool-output">
             {!result ? (
-              <p className="font-mono text-sm text-muted">checking…</p>
+              <Empty>Checking…</Empty>
             ) : result.error ? (
               <div className="space-y-3">
-                {result.steps.length > 0 && <StepList steps={result.steps} />}
-                <p className="font-mono text-sm leading-relaxed">
-                  <span className="text-muted">error — </span>
+                <Verdict tone="bad">Error</Verdict>
+                <p className="font-mono text-xs leading-relaxed">
                   {result.error.loc && (
                     <>
                       <button
-                        className="text-muted hover:text-foreground transition-colors"
+                        className="text-link hover:underline underline-offset-4"
                         onClick={() => jumpTo(result.error!.loc!)}
                       >
                         {result.error.loc.line}:{result.error.loc.col}
@@ -476,68 +420,74 @@ export default function CspTool() {
                   )}
                   {result.error.message}
                 </p>
+                {result.steps.length > 0 && <StepList steps={result.steps} />}
               </div>
             ) : (
               <div className="space-y-4">
-                <p className="font-mono text-sm">
-                  {result.accepted ? (
-                    <span>
-                      accepted
-                      <span className="text-muted">
-                        {" "}
-                        — {result.steps.length} event{result.steps.length === 1 ? "" : "s"}
-                        {result.configs > 1 && `, ${result.configs} possible states`}
-                        {result.terminated && ", terminated"}
-                        {result.deadlocked && ", now deadlocked"}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="text-muted">
-                      rejected — <span className="text-foreground">{failed?.event}</span> is not enabled after{" "}
-                      {failed?.index === 0 ? "the start" : `${failed?.index} event${failed?.index === 1 ? "" : "s"}`}
-                    </span>
-                  )}
-                </p>
+                {result.accepted ? (
+                  <Verdict
+                    tone="ok"
+                    detail={[
+                      `${result.steps.length} event${result.steps.length === 1 ? "" : "s"}`,
+                      result.configs > 1 && `${result.configs} possible states`,
+                      result.terminated && "terminated",
+                      result.deadlocked && "now deadlocked",
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  >
+                    Accepted
+                  </Verdict>
+                ) : (
+                  <Verdict
+                    tone="bad"
+                    detail={
+                      <>
+                        <span className="font-mono text-foreground">{failed?.event}</span> is not possible after{" "}
+                        {failed?.index === 0
+                          ? "the start"
+                          : `${failed?.index} event${failed?.index === 1 ? "" : "s"}`}
+                        .
+                      </>
+                    }
+                  >
+                    Rejected
+                  </Verdict>
+                )}
 
                 {result.steps.length > 0 && <StepList steps={result.steps} />}
 
-                {/* What can happen next */}
                 <div>
-                  <span className="font-mono text-xs tracking-wider text-muted">
-                    {result.accepted ? "ENABLED NEXT" : "ENABLED INSTEAD"}
-                  </span>
+                  <span className={labelClass}>{result.accepted ? "Possible next" : "Possible instead"}</span>
                   {result.enabled.length === 0 ? (
-                    <p className="mt-2 font-mono text-xs text-muted">
-                      {result.terminated ? "nothing — the process has terminated" : "nothing — deadlock"}
+                    <p className="mt-2 text-sm text-muted">
+                      {result.terminated ? "Nothing: the process has terminated." : "Nothing: deadlock."}
                     </p>
                   ) : (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {result.enabled.map((e) => (
-                        <button
-                          key={e}
-                          onClick={() => appendEvent(e)}
-                          title="append to the trace"
-                          className="font-mono text-xs border border-border px-2 py-1 hover:border-muted transition-colors"
-                        >
-                          {e}
-                        </button>
-                      ))}
-                    </div>
+                    <>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {result.enabled.map((e) => (
+                          <Chip key={e} onClick={() => appendEvent(e)} title="Add to the trace">
+                            {e}
+                          </Chip>
+                        ))}
+                      </div>
+                      <p className="mt-1.5 text-xs text-muted">Click an event to add it to the trace.</p>
+                    </>
                   )}
                 </div>
 
-                {/* State */}
                 {hasVars && (
                   <div>
-                    <span className="font-mono text-xs tracking-wider text-muted">
-                      {result.accepted ? "STATE" : "STATE BEFORE"}
+                    <span className={labelClass}>
+                      {result.accepted ? "State" : "State before"}
                       {result.states.length > 1 && (
-                        <span className="normal-case tracking-normal"> — {result.states.length} possibilities</span>
+                        <span className="normal-case tracking-normal"> · {result.states.length} possibilities</span>
                       )}
                     </span>
-                    <div className="mt-2 space-y-2">
+                    <div className="mt-2 space-y-1">
                       {result.states.map((s, i) => (
-                        <p key={i} className="font-mono text-xs leading-relaxed text-accent">
+                        <p key={i} className="font-mono text-xs leading-relaxed">
                           {s.vars.map((v) => `${v.name} = ${v.value}`).join(", ")}
                           {s.chans.length > 0 && s.vars.length > 0 && "; "}
                           {s.chans.map((c) => `${c.name}: [${c.items}]`).join(", ")}
@@ -548,108 +498,48 @@ export default function CspTool() {
                 )}
               </div>
             )}
-          </div>
-        </div>
+          </Section>
 
-        {/* Examples */}
-        <div className="px-6 py-5 border-b border-border">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-mono text-xs tracking-wider text-muted">EXAMPLES</span>
-            <button
-              onClick={copyLink}
-              className="font-mono text-xs text-muted hover:text-foreground transition-colors"
-            >
-              {copied ? "link copied" : "share this"}
-            </button>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {examples.map((ex) => (
-              <button
-                key={ex.label}
-                onClick={() => loadExample(ex)}
-                className="font-mono text-xs text-muted border border-border px-2 py-1 hover:border-muted hover:text-foreground transition-colors"
-              >
-                {ex.label}
-              </button>
-            ))}
-          </div>
-        </div>
+          <Section title="Examples">
+            <Examples examples={examples} active={loaded} onPick={loadExample} />
+          </Section>
 
-        {/* About */}
-        <div className="px-6 py-5 border-b border-border">
-          <span className="font-mono text-xs tracking-wider text-muted">WHAT THIS IS</span>
-          <p className="mt-3 text-sm leading-relaxed text-accent">
-            CSP# is the input language of{" "}
-            <a
-              href="https://pat.comp.nus.edu.sg/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-muted transition-colors"
-            >
-              PAT
-            </a>
-            , the Process Analysis Toolkit from NUS: Hoare&apos;s CSP with shared variables,
-            channels, and C#-style program blocks attached to events. This is not the
-            model checker. It is a runtime verifier: it takes one trace and decides
-            whether the model can produce it, by running the language&apos;s{" "}
-            <a
-              href="https://pat.comp.nus.edu.sg/resources/public/pdf/PATManual.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-muted transition-colors"
-            >
-              operational semantics
-            </a>{" "}
-            forwards along the trace.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-accent">
-            Because CSP# is nondeterministic (internal choice, hidden events,
-            interleaving), the checker follows every state the model could be in at
-            once, the way you would simulate an NFA. A trace is accepted if that set
-            never empties. Only the states the trace reaches are ever explored, so
-            this stays cheap on models whose full state space would not be.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-accent">
-            The parser follows the grammar in the PAT 3.5 manual and the semantics
-            follow its firing rules, including the parts that are easy to get wrong:
-            data operations never synchronise, alphabets are computed once when a
-            parallel composition is first reached, <code className="font-mono text-xs">[]</code>{" "}
-            is resolved by any event while <code className="font-mono text-xs">[*]</code> needs
-            a visible one, and <code className="font-mono text-xs">atomic</code> takes priority.
-            Not covered: <code className="font-mono text-xs">#import</code> of C# libraries,
-            user-defined types, and unbounded replication.
-          </p>
-        </div>
-
-        {/* Trace syntax */}
-        <div className="px-6 py-5">
-          <span className="font-mono text-xs tracking-wider text-muted">TRACE FORMAT</span>
-          <p className="mt-3 text-sm leading-relaxed text-accent">
-            The same format as PAT&apos;s &ldquo;Simulate Trace&rdquo; box: events separated by
-            commas, <code className="font-mono text-xs">e(5)</code> for five repetitions.
-            Compound events are <code className="font-mono text-xs">get.0.1</code>; a
-            synchronous handshake on channel c is{" "}
-            <code className="font-mono text-xs">c.value</code>; buffered sends and
-            receives are <code className="font-mono text-xs">c!value</code> and{" "}
-            <code className="font-mono text-xs">c?value</code>; termination is{" "}
-            <code className="font-mono text-xs">terminate</code>. Invisible steps
-            (tau, hidden events, internal choice) are never written.
-          </p>
-        </div>
-      </div>
-    </div>
+          <Section title="About" className="border-b-0">
+            <div className="space-y-2 text-sm text-muted">
+              <p>
+                CSP# is the modelling language of{" "}
+                <ExternalLink href="https://pat.comp.nus.edu.sg/">PAT</ExternalLink>: CSP with shared variables,
+                channels and program blocks on events. This runs its{" "}
+                <ExternalLink href="https://pat.comp.nus.edu.sg/resources/public/pdf/PATManual.pdf">
+                  operational semantics
+                </ExternalLink>{" "}
+                along one trace, following every state the model could be in.
+              </p>
+              <p>
+                Traces use PAT&apos;s format: events separated by commas, <Code>e(5)</Code> for five repeats,{" "}
+                <Code>c.v</Code> for a channel handshake, <Code>c!v</Code> and <Code>c?v</Code> for buffered sends and
+                receives, and <Code>terminate</Code>. Hidden steps are never written.
+              </p>
+              <p>
+                Not supported: <Code>#import</Code> of C# libraries, user-defined types and unbounded replication.
+              </p>
+            </div>
+          </Section>
+        </SidePane>
+      </ToolBody>
+    </>
   );
 }
 
 function StepList({ steps }: { steps: CheckResult["steps"] }) {
   return (
-    <ol className="border-t border-border divide-y divide-border">
+    <ol className="divide-y divide-border border-y border-border">
       {steps.map((s) => (
         <li key={s.index} className="py-1.5 flex items-baseline gap-3 font-mono text-xs">
           <span className="text-muted w-6 shrink-0 text-right">{s.index + 1}</span>
           <span className={s.ok ? "" : "text-muted line-through"}>{s.event}</span>
           <span className="text-muted ml-auto shrink-0">
-            {s.ok ? (s.configs > 1 ? `${s.configs} states` : "") : "✗"}
+            {s.ok ? (s.configs > 1 ? `${s.configs} states` : "") : "not possible"}
           </span>
         </li>
       ))}
