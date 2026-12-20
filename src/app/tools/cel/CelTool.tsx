@@ -16,15 +16,33 @@ import {
   type VerifyOptions,
 } from "@/lib/cel/engine";
 import { nativeCount } from "@/lib/cel/z3bridge";
+import { ShieldCheck, SlidersHorizontal } from "lucide-react";
+import {
+  Chip,
+  Empty,
+  Examples,
+  ExternalLink,
+  MainPane,
+  PrimaryButton,
+  Section,
+  SidePane,
+  TextButton,
+  ToolBody,
+  Toolbar,
+  Verdict,
+  fieldClass,
+  labelClass,
+} from "@/components/tools/kit";
+import { getTool } from "@/lib/tools";
 
 type Mode = "sat" | "valid" | "equiv" | "policy" | "policy-equiv";
 
 const modes: { id: Mode; label: string; blurb: string }[] = [
-  { id: "sat", label: "sat", blurb: "can it ever be true?" },
-  { id: "valid", label: "valid", blurb: "is it true for every input?" },
-  { id: "equiv", label: "equiv", blurb: "do A and B agree on every input?" },
-  { id: "policy", label: "policy", blurb: "do the assume/assert invariants hold?" },
-  { id: "policy-equiv", label: "policy ≡", blurb: "do A and B decide the same for every input?" },
+  { id: "sat", label: "Satisfiable", blurb: "Can it ever be true?" },
+  { id: "valid", label: "Valid", blurb: "Is it true for every input?" },
+  { id: "equiv", label: "Equivalent", blurb: "Do A and B agree on every input?" },
+  { id: "policy", label: "Policy invariants", blurb: "Do the policy's assume/assert invariants hold?" },
+  { id: "policy-equiv", label: "Same policy", blurb: "Do policies A and B decide the same for every input?" },
 ];
 
 type Example = { label: string; mode: Mode; a: string; b?: string; variables: string };
@@ -97,10 +115,15 @@ verification:
 const DEFAULT = examples[0];
 
 const phaseLabel: Record<LoadPhase | "verifying", string> = {
-  z3: "loading z3 (~17 MB, cached)…",
-  cheerpj: "starting the jvm…",
-  jar: "loading the verifier (~9 MB, cached)…",
-  verifying: "verifying…",
+  z3: "Loading Z3",
+  cheerpj: "Starting the JVM",
+  jar: "Loading the verifier",
+  verifying: "Verifying",
+};
+
+const phaseNote: Partial<Record<LoadPhase, string>> = {
+  z3: "~17 MB, cached after",
+  jar: "~9 MB, cached after",
 };
 
 type Shown =
@@ -109,21 +132,16 @@ type Shown =
   | { kind: "failure"; failure: EngineFailure }
   | { kind: "error"; message: string };
 
-function StatusBadge({ status }: { status: VerificationResult["status"] }) {
-  const glyph = status === "VERIFIED" ? "✓" : status === "VIOLATED" ? "✗" : "?";
-  return (
-    <span className="font-mono text-xs border border-border px-2 py-0.5 whitespace-nowrap">
-      {glyph} {status}
-    </span>
-  );
+function toneOf(status: VerificationResult["status"]): "ok" | "bad" | "warn" {
+  return status === "VERIFIED" ? "ok" : status === "VIOLATED" ? "bad" : "warn";
 }
 
 function headline(mode: Mode, status: VerificationResult["status"]): string {
-  if (status === "INCONCLUSIVE") return "inconclusive";
+  if (status === "INCONCLUSIVE") return "Inconclusive";
   const ok = status === "VERIFIED";
-  if (mode === "sat") return ok ? "satisfiable" : "unsatisfiable";
-  if (mode === "valid") return ok ? "holds for every input" : "fails for some input";
-  return ok ? "equivalent" : "they diverge";
+  if (mode === "sat") return ok ? "Satisfiable" : "Unsatisfiable";
+  if (mode === "valid") return ok ? "Holds for every input" : "Fails for some input";
+  return ok ? "Equivalent" : "They differ";
 }
 
 let loaded = false;
@@ -139,6 +157,7 @@ export default function CelTool() {
   const [phase, setPhase] = useState<LoadPhase | "verifying" | null>(null);
   const [shown, setShown] = useState<Shown | null>(null);
   const [showOptions, setShowOptions] = useState(false);
+  const [loadedExample, setLoadedExample] = useState<string | null>(DEFAULT.label);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const twoInputs = mode === "equiv" || mode === "policy-equiv";
@@ -193,6 +212,7 @@ export default function CelTool() {
     setExprB(ex.b ?? "");
     setVariables(ex.variables);
     setShown(null);
+    setLoadedExample(ex.label);
     inputRef.current?.focus();
   }
 
@@ -204,185 +224,182 @@ export default function CelTool() {
       if (canRun && !pending) run();
     }
   };
-  const area =
-    "mt-2 w-full resize-y border border-border bg-white/50 px-4 py-3 font-mono text-sm leading-relaxed outline-none focus:border-muted transition-colors placeholder:text-muted/60";
-  const label = "block font-mono text-xs tracking-wider text-muted";
-  const chip = (active: boolean) =>
-    `font-mono text-xs border px-2 py-1 transition-colors ${
-      active ? "border-foreground text-foreground" : "border-border text-muted hover:border-muted hover:text-foreground"
-    }`;
+  const changed = () => setLoadedExample(null);
 
   return (
-    <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-      {/* Inputs */}
-      <div className="flex-1 min-w-0 min-h-[50vh] lg:min-h-0 overflow-y-auto border-b lg:border-b-0 lg:border-r border-border">
-        <div className="px-6 py-5 max-w-3xl">
-          <div className="flex flex-wrap items-center gap-2">
-            {modes.map((m) => (
-              <button
-                key={m.id}
-                onClick={() => {
-                  setMode(m.id);
-                  setShown(null);
-                }}
-                className={chip(mode === m.id)}
-              >
-                {m.label}
-              </button>
-            ))}
-            <span className="font-mono text-xs text-muted ml-1">{modes.find((m) => m.id === mode)?.blurb}</span>
-          </div>
+    <>
+      <Toolbar hint={getTool("cel").hint}>
+        {phase && phase !== "verifying" && phaseNote[phase] && (
+          <span className="font-mono text-xs text-muted">{phaseNote[phase]}</span>
+        )}
+        <PrimaryButton
+          icon={ShieldCheck}
+          pending={pending}
+          shortcut
+          onClick={run}
+          disabled={pending || !canRun}
+          data-testid="tool-run"
+        >
+          {phase ? phaseLabel[phase] : "Verify"}
+        </PrimaryButton>
+      </Toolbar>
 
-          <label htmlFor="cel-a" className={`${label} mt-6`}>
-            {isPolicy ? (twoInputs ? "POLICY A" : "POLICY") : twoInputs ? "EXPRESSION A" : "EXPRESSION"}
-          </label>
-          <textarea
-            id="cel-a"
-            ref={inputRef}
-            value={exprA}
-            onChange={(e) => setExprA(e.target.value)}
-            onKeyDown={onKey}
-            spellCheck={false}
-            rows={isPolicy ? 16 : 3}
-            className={area}
-          />
+      <ToolBody>
+        <MainPane>
+          <div className="px-5 py-4">
+            <span className={labelClass}>Check</span>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {modes.map((m) => (
+                <Chip
+                  key={m.id}
+                  active={mode === m.id}
+                  onClick={() => {
+                    setMode(m.id);
+                    setShown(null);
+                  }}
+                >
+                  {m.label}
+                </Chip>
+              ))}
+            </div>
+            <p className="mt-2 text-sm text-muted">{modes.find((m) => m.id === mode)?.blurb}</p>
 
-          {twoInputs && (
-            <>
-              <label htmlFor="cel-b" className={`${label} mt-4`}>
-                {isPolicy ? "POLICY B" : "EXPRESSION B"}
-              </label>
-              <textarea
-                id="cel-b"
-                value={exprB}
-                onChange={(e) => setExprB(e.target.value)}
-                onKeyDown={onKey}
-                spellCheck={false}
-                rows={isPolicy ? 16 : 3}
-                className={area}
-              />
-            </>
-          )}
+            <label htmlFor="cel-a" className={`${labelClass} mt-6`}>
+              {isPolicy ? (twoInputs ? "Policy A" : "Policy") : twoInputs ? "Expression A" : "Expression"}
+            </label>
+            <textarea
+              id="cel-a"
+              ref={inputRef}
+              value={exprA}
+              onChange={(e) => {
+                setExprA(e.target.value);
+                changed();
+              }}
+              onKeyDown={onKey}
+              spellCheck={false}
+              rows={isPolicy ? 16 : 3}
+              className={`mt-2 resize-y ${fieldClass}`}
+            />
 
-          <label htmlFor="cel-vars" className={`${label} mt-4`}>
-            VARIABLES
-          </label>
-          <textarea
-            id="cel-vars"
-            value={variables}
-            onChange={(e) => setVariables(e.target.value)}
-            onKeyDown={onKey}
-            spellCheck={false}
-            rows={2}
-            placeholder={"port:int\nrole:string"}
-            className={area}
-          />
-          <p className="mt-1 font-mono text-xs text-muted">
-            name:type — int uint bool string double bytes dyn timestamp duration list&lt;T&gt; map&lt;K,V&gt; optional&lt;T&gt;
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              onClick={run}
-              disabled={pending || !canRun}
-              className="font-mono text-xs border border-border px-3 py-1.5 hover:border-muted hover:text-foreground text-muted transition-colors disabled:opacity-40 disabled:hover:border-border"
-            >
-              {phase ? phaseLabel[phase] : "verify →"}
-            </button>
-            <span className="font-mono text-xs text-muted">⌘↵</span>
-            <button
-              onClick={() => setShowOptions((v) => !v)}
-              className="font-mono text-xs text-muted hover:text-foreground transition-colors"
-            >
-              {showOptions ? "− options" : "+ options"}
-            </button>
-          </div>
-
-          {showOptions && (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="cel-timeout" className="font-mono text-xs text-muted">
-                  timeout (s)
-                </label>
-                <input
-                  id="cel-timeout"
-                  type="number"
-                  min={1}
-                  max={120}
-                  value={timeoutSec}
-                  onChange={(e) => setTimeoutSec(Number(e.target.value))}
-                  className="mt-1 w-full border border-border bg-white/50 px-3 py-2 font-mono text-sm outline-none focus:border-muted"
-                />
-              </div>
-              <div>
-                <label htmlFor="cel-unroll" className="font-mono text-xs text-muted">
-                  comprehension unroll limit
-                </label>
-                <input
-                  id="cel-unroll"
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={unroll}
-                  onChange={(e) => setUnroll(Number(e.target.value))}
-                  className="mt-1 w-full border border-border bg-white/50 px-3 py-2 font-mono text-sm outline-none focus:border-muted"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="cel-unknowns" className="font-mono text-xs text-muted">
-                  unknown identifiers (one per line)
+            {twoInputs && (
+              <>
+                <label htmlFor="cel-b" className={`${labelClass} mt-4`}>
+                  {isPolicy ? "Policy B" : "Expression B"}
                 </label>
                 <textarea
-                  id="cel-unknowns"
-                  value={unknowns}
-                  onChange={(e) => setUnknowns(e.target.value)}
+                  id="cel-b"
+                  value={exprB}
+                  onChange={(e) => {
+                    setExprB(e.target.value);
+                    changed();
+                  }}
+                  onKeyDown={onKey}
                   spellCheck={false}
-                  rows={2}
-                  placeholder="request.headers"
-                  className="mt-1 w-full resize-y border border-border bg-white/50 px-3 py-2 font-mono text-sm outline-none focus:border-muted placeholder:text-muted/60"
+                  rows={isPolicy ? 16 : 3}
+                  className={`mt-2 resize-y ${fieldClass}`}
                 />
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+              </>
+            )}
 
-      {/* Side panel */}
-      <div className="lg:w-[26rem] xl:w-[30rem] shrink-0 flex flex-col min-h-0 overflow-y-auto">
-        {/* Result */}
-        <div className="px-6 py-5 border-b border-border">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-mono text-xs tracking-wider text-muted">RESULT</span>
-            {phase && <span className="font-mono text-xs text-muted">{phaseLabel[phase]}</span>}
+            <label htmlFor="cel-vars" className={`${labelClass} mt-4`}>
+              Variables
+            </label>
+            <textarea
+              id="cel-vars"
+              value={variables}
+              onChange={(e) => {
+                setVariables(e.target.value);
+                changed();
+              }}
+              onKeyDown={onKey}
+              spellCheck={false}
+              rows={2}
+              placeholder={"port:int\nrole:string"}
+              className={`mt-2 resize-y ${fieldClass}`}
+            />
+            <p className="mt-1 font-mono text-xs text-muted">
+              name:type, one per line. Types: int uint bool string double bytes dyn timestamp duration list&lt;T&gt;
+              map&lt;K,V&gt; optional&lt;T&gt;
+            </p>
+
+            <div className="mt-5">
+              <TextButton icon={SlidersHorizontal} onClick={() => setShowOptions((v) => !v)} aria-expanded={showOptions}>
+                {showOptions ? "Hide options" : "Options"}
+              </TextButton>
+            </div>
+
+            {showOptions && (
+              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="cel-timeout" className="font-mono text-xs text-muted">
+                    Timeout (s)
+                  </label>
+                  <input
+                    id="cel-timeout"
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={timeoutSec}
+                    onChange={(e) => setTimeoutSec(Number(e.target.value))}
+                    className={`mt-1 ${fieldClass}`}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="cel-unroll" className="font-mono text-xs text-muted">
+                    Comprehension unroll limit
+                  </label>
+                  <input
+                    id="cel-unroll"
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={unroll}
+                    onChange={(e) => setUnroll(Number(e.target.value))}
+                    className={`mt-1 ${fieldClass}`}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="cel-unknowns" className="font-mono text-xs text-muted">
+                    Unknown identifiers, one per line
+                  </label>
+                  <textarea
+                    id="cel-unknowns"
+                    value={unknowns}
+                    onChange={(e) => setUnknowns(e.target.value)}
+                    spellCheck={false}
+                    rows={2}
+                    placeholder="request.headers"
+                    className={`mt-1 resize-y ${fieldClass}`}
+                  />
+                </div>
+              </div>
+            )}
           </div>
-          <div className="mt-3">
+        </MainPane>
+
+        <SidePane>
+          <Section title="Result" data-testid="tool-output">
             {shown === null ? (
-              <p className="font-mono text-sm text-muted">nothing verified yet</p>
+              <Empty>{pending ? `${phaseLabel[phase!]}…` : "Press Verify to check the example."}</Empty>
             ) : shown.kind === "result" ? (
               <div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <StatusBadge status={shown.result.status} />
-                  <span className="font-mono text-xs text-muted">{headline(mode, shown.result.status)}</span>
-                </div>
+                <Verdict tone={toneOf(shown.result.status)}>{headline(mode, shown.result.status)}</Verdict>
                 {shown.result.message && (
-                  <pre className="mt-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                  <pre className="mt-3 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
                     {shown.result.message}
                   </pre>
                 )}
               </div>
             ) : shown.kind === "policy" ? (
               <ul className="space-y-4">
-                {shown.invariants.length === 0 && (
-                  <li className="font-mono text-sm text-muted">no invariants declared</li>
-                )}
+                {shown.invariants.length === 0 && <li className="text-sm text-muted">No invariants declared.</li>}
                 {shown.invariants.map((inv) => (
                   <li key={inv.id}>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <StatusBadge status={inv.result.status} />
-                      <span className="font-mono text-xs">{inv.id}</span>
-                    </div>
+                    <Verdict tone={toneOf(inv.result.status)}>
+                      <span className="font-mono text-sm font-normal">{inv.id}</span>
+                    </Verdict>
                     {inv.result.message && (
-                      <pre className="mt-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words text-muted">
+                      <pre className="mt-1 whitespace-pre-wrap break-words pl-[26px] font-mono text-xs leading-relaxed text-muted">
                         {inv.result.message}
                       </pre>
                     )}
@@ -391,77 +408,47 @@ export default function CelTool() {
               </ul>
             ) : shown.kind === "failure" ? (
               <div>
-                <span className="font-mono text-xs text-muted">
-                  {shown.failure.kind === "compile" ? "didn't compile" : "the verifier threw"}
-                </span>
-                <pre className="mt-2 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">
+                <Verdict tone="bad">
+                  {shown.failure.kind === "compile" ? "Didn't compile" : "The verifier threw an error"}
+                </Verdict>
+                <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">
                   {shown.failure.kind === "compile" ? shown.failure.error : shown.failure.rootError}
                 </pre>
                 {shown.failure.kind === "runtime" && (
                   <details className="mt-2">
-                    <summary className="font-mono text-xs text-muted cursor-pointer">stack</summary>
-                    <pre className="mt-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words text-muted">
+                    <summary className="cursor-pointer font-mono text-xs text-muted">Stack trace</summary>
+                    <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-muted">
                       {shown.failure.stack}
                     </pre>
                   </details>
                 )}
               </div>
             ) : (
-              <p className="font-mono text-sm text-muted">{shown.message}</p>
+              <p className="font-mono text-sm text-red-700">{shown.message}</p>
             )}
-          </div>
-        </div>
+          </Section>
 
-        {/* Examples */}
-        <div className="px-6 py-5 border-b border-border">
-          <span className="font-mono text-xs tracking-wider text-muted">EXAMPLES</span>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {examples.map((ex) => (
-              <button key={ex.label} onClick={() => applyExample(ex)} className={chip(false)}>
-                {ex.label}
-              </button>
-            ))}
-          </div>
-        </div>
+          <Section title="Examples">
+            <Examples examples={examples} active={loadedExample} onPick={applyExample} />
+          </Section>
 
-        {/* About */}
-        <div className="px-6 py-5">
-          <span className="font-mono text-xs tracking-wider text-muted">ABOUT</span>
-          <p className="mt-3 text-xs text-muted leading-relaxed">
-            This is{" "}
-            <a
-              href="https://github.com/cel-expr/cel-java/tree/main/verifier"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-foreground transition-colors"
-            >
-              cel-java&apos;s verifier
-            </a>
-            , unmodified, on{" "}
-            <a
-              href="https://cheerpj.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-foreground transition-colors"
-            >
-              CheerpJ
-            </a>{" "}
-            — a JVM in WebAssembly. Its JNI binding to Z3 is replaced by a
-            bridge generated from Z3&apos;s own API headers ({nativeCount}{" "}
-            entry points), routed into a Z3 4.14.1 wasm build. Nothing leaves
-            your machine; a hard query can freeze the tab until the timeout.{" "}
-            <a
-              href="https://github.com/kavishsathia/kavishsathia/tree/main/wasm-src/cel"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-foreground transition-colors"
-            >
-              How it&apos;s built
-            </a>
-            .
-          </p>
-        </div>
-      </div>
-    </div>
+          <Section title="About" className="border-b-0">
+            <p className="text-sm text-muted">
+              Runs{" "}
+              <ExternalLink href="https://github.com/cel-expr/cel-java/tree/main/verifier">
+                cel-java&apos;s verifier
+              </ExternalLink>{" "}
+              on <ExternalLink href="https://cheerpj.com/">CheerpJ</ExternalLink>, a JVM in WebAssembly, with Z3 4.14.1
+              compiled to WebAssembly through {nativeCount} bridged entry points. A hard query can freeze the tab until
+              the timeout.{" "}
+              <ExternalLink href="https://github.com/kavishsathia/kavishsathia/tree/main/wasm-src/cel">
+                How it&apos;s built
+              </ExternalLink>
+              .
+            </p>
+          </Section>
+        </SidePane>
+      </ToolBody>
+    </>
   );
 }

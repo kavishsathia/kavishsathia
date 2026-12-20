@@ -39,15 +39,33 @@ import {
   type Workbench,
 } from "@/lib/cel/units";
 import { unitExamples, workbenchFrom } from "@/lib/cel/unitExamples";
+import { ArrowRight, ArrowRightLeft, Plus, ShieldCheck, SlidersHorizontal, X } from "lucide-react";
+import {
+  Chip,
+  Code,
+  MainPane,
+  PrimaryButton,
+  SecondaryButton,
+  Section,
+  ShareButton,
+  SidePane,
+  TextButton,
+  ToolBody,
+  Toolbar,
+  fieldClass,
+  labelClass,
+  smallFieldClass,
+} from "@/components/tools/kit";
+import { getTool } from "@/lib/tools";
 
 type Phase = LoadPhase | "proving" | "translating";
 
 const phaseLabel: Record<Phase, string> = {
-  z3: "loading z3 (~17 MB, cached)…",
-  cheerpj: "starting the jvm…",
-  jar: "loading the verifier (~9 MB, cached)…",
-  proving: "proving…",
-  translating: "evaluating…",
+  z3: "Loading Z3",
+  cheerpj: "Starting the JVM",
+  jar: "Loading the verifier",
+  proving: "Proving",
+  translating: "Translating",
 };
 
 type Query = { query: string; verdict: ProofVerdict | null };
@@ -147,7 +165,10 @@ function pairLook(
 }
 
 export default function UnitsTool() {
-  const [w, setW] = useState<Workbench>(() => workbenchFrom(DEFAULT));
+  const [initial] = useState<Workbench>(() => workbenchFrom(DEFAULT));
+  const [w, setW] = useState<Workbench>(initial);
+  /** The example last loaded, highlighted until the workbench is edited. */
+  const [loaded, setLoaded] = useState<{ id: string; w: Workbench } | null>({ id: DEFAULT.id, w: initial });
   const [phase, setPhase] = useState<Phase | null>(null);
   const [proof, setProof] = useState<ProofRun | null>(null);
   const [translation, setTranslation] = useState<TranslationRun | null>(null);
@@ -155,7 +176,6 @@ export default function UnitsTool() {
   const [engine, setEngine] = useState<EngineState>(() => (engineLoaded ? "ready" : "idle"));
   const [engineError, setEngineError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const busy = useRef(false);
   /** Latest workbench, for the debounced coverage run. */
@@ -445,54 +465,55 @@ export default function UnitsTool() {
   function applyExample(id: string) {
     const ex = unitExamples.find((e) => e.id === id);
     if (!ex) return;
-    setW(workbenchFrom(ex));
+    const next = workbenchFrom(ex);
+    setW(next);
+    setLoaded({ id: ex.id, w: next });
     setProof(null);
     setTranslation(null);
     setCoverage(null);
     setSelected(null);
   }
 
-  async function share() {
+  function prepareShare() {
     const url = new URL(window.location.href);
     url.searchParams.set("w", encodeWorkbench(w));
     window.history.replaceState(null, "", url);
-    try {
-      await navigator.clipboard.writeText(url.toString());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // The address bar has the link either way.
-    }
+    return url.toString();
   }
 
   const pending = phase !== null;
-  const area =
-    "w-full resize-y border border-border bg-white/50 px-3 py-2 font-mono text-sm leading-relaxed outline-none focus:border-muted transition-colors placeholder:text-muted/60";
-  const input =
-    "w-full border border-border bg-white/50 px-2 py-1 font-mono text-sm outline-none focus:border-muted transition-colors placeholder:text-muted/60";
-  const label = "block font-mono text-xs tracking-wider text-muted";
-  const button =
-    "font-mono text-xs border border-border px-3 py-1.5 hover:border-muted hover:text-foreground text-muted transition-colors disabled:opacity-40 disabled:hover:border-border";
-  const chip =
-    "font-mono text-xs border border-border px-2 py-1 text-muted hover:border-muted hover:text-foreground transition-colors";
-  const small = "font-mono text-xs text-muted hover:text-foreground transition-colors";
+  const fieldNames = fields.map((f) => f.name);
 
   return (
-    <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-      {/* Inputs */}
-      <div className="flex-1 min-w-0 min-h-[50vh] lg:min-h-0 overflow-y-auto border-b lg:border-b-0 lg:border-r border-border">
-        <div className="px-6 py-5 max-w-3xl">
-          <p className="text-sm text-muted leading-relaxed">
-            Each translation unit is a CEL predicate over one shared, typed event schema, naming the CSP event it maps
-            to. The verifier proves that no event in the domain satisfies two units at once, and that every event in the
-            domain lands somewhere — in one unit or the generated fallback — so the translation from concrete events to
-            the CSP alphabet is a function. CEL&apos;s own runtime translates concrete events.
-          </p>
+    <>
+      <Toolbar hint={getTool("cel/units").hint}>
+        <ShareButton prepare={prepareShare} />
+        <SecondaryButton
+          icon={ArrowRightLeft}
+          pending={phase === "translating"}
+          data-testid="units-translate"
+          onClick={translate}
+          disabled={pending || blocking.length > 0 || w.events.length === 0}
+        >
+          {phase === "translating" ? "Translating" : "Translate events"}
+        </SecondaryButton>
+        <PrimaryButton
+          icon={ShieldCheck}
+          pending={pending && phase !== "translating"}
+          data-testid="units-prove"
+          onClick={prove}
+          disabled={pending || blocking.length > 0}
+        >
+          {phase && phase !== "translating" ? phaseLabel[phase] : "Prove"}
+        </PrimaryButton>
+      </Toolbar>
 
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="units-schema" className={label}>
-                EVENT SCHEMA
+      <ToolBody>
+        <MainPane>
+          <div className="grid grid-cols-1 border-b border-border sm:grid-cols-2">
+            <div className="border-b border-border px-5 py-4 sm:border-r sm:border-b-0">
+              <label htmlFor="units-schema" className={labelClass}>
+                Event schema
               </label>
               <textarea
                 id="units-schema"
@@ -501,13 +522,15 @@ export default function UnitsTool() {
                 onChange={(e) => update({ schema: e.target.value })}
                 spellCheck={false}
                 rows={4}
-                className={`mt-2 ${area}`}
+                className={`mt-2 resize-y ${fieldClass}`}
               />
-              <p className="mt-1 font-mono text-xs text-muted">name:type — the variables of every query</p>
+              <p className="mt-1 text-xs text-muted">
+                <span className="font-mono">name:type</span>, one per line: the fields every event has.
+              </p>
             </div>
-            <div>
-              <label htmlFor="units-assumption" className={label}>
-                DOMAIN ASSUMPTION
+            <div className="px-5 py-4">
+              <label htmlFor="units-assumption" className={labelClass}>
+                Domain assumption
               </label>
               <textarea
                 id="units-assumption"
@@ -517,299 +540,285 @@ export default function UnitsTool() {
                 spellCheck={false}
                 rows={4}
                 placeholder="true"
-                className={`mt-2 ${area}`}
+                className={`mt-2 resize-y ${fieldClass}`}
               />
-              <p className="mt-1 font-mono text-xs text-muted">CEL bool; conjoined into every proof</p>
+              <p className="mt-1 text-xs text-muted">A CEL condition every event in scope meets. Every proof assumes it.</p>
             </div>
           </div>
 
-          <div className="mt-6 flex items-baseline justify-between">
-            <span className={label}>TRANSLATION UNITS</span>
-            <button
-              data-testid="units-add"
-              onClick={() =>
-                setW((prev) => ({
-                  ...prev,
-                  units: [...prev.units, { key: freshKey("u"), name: `unit_${prev.units.length + 1}`, predicate: "", symbol: "" }],
-                }))
-              }
-              className={small}
-            >
-              + unit
-            </button>
-          </div>
-          <ul className="mt-2 space-y-3">
-            {w.units.map((u, i) => {
-              const own = issues.filter((x) => x.unit === u.key);
-              return (
-                <li key={u.key} data-testid={`unit-${i}`} className="border border-border px-3 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      aria-label="unit name"
-                      value={u.name}
-                      onChange={(e) => updateUnit(u.key, { name: e.target.value })}
-                      spellCheck={false}
-                      className={`${input} flex-1 min-w-[8rem]`}
-                    />
-                    <span className="font-mono text-xs text-muted">↦</span>
-                    <input
-                      aria-label="CSP event"
-                      value={u.symbol}
-                      onChange={(e) => updateUnit(u.key, { symbol: e.target.value })}
-                      spellCheck={false}
-                      placeholder="csp.event"
-                      className={`${input} flex-1 min-w-[8rem]`}
-                    />
-                    <button
-                      aria-label={`remove ${u.name}`}
-                      onClick={() => setW((prev) => ({ ...prev, units: prev.units.filter((x) => x.key !== u.key) }))}
-                      className={small}
-                    >
-                      ×
-                    </button>
-                  </div>
-                  <textarea
-                    aria-label={`predicate of ${u.name}`}
-                    value={u.predicate}
-                    onChange={(e) => updateUnit(u.key, { predicate: e.target.value })}
+          <div className="border-b border-border px-5 py-4">
+            <div className="flex items-center justify-between">
+              <span className={labelClass}>Translation units</span>
+              <TextButton
+                icon={Plus}
+                data-testid="units-add"
+                onClick={() =>
+                  setW((prev) => ({
+                    ...prev,
+                    units: [
+                      ...prev.units,
+                      { key: freshKey("u"), name: `unit_${prev.units.length + 1}`, predicate: "", symbol: "" },
+                    ],
+                  }))
+                }
+              >
+                Add unit
+              </TextButton>
+            </div>
+            <p className="mt-1 text-xs text-muted">Each unit: a name, the CSP event it emits, and the CEL condition that picks its events.</p>
+            <ul className="mt-3 divide-y divide-border border-y border-border">
+              {w.units.map((u, i) => {
+                const own = issues.filter((x) => x.unit === u.key);
+                return (
+                  <li key={u.key} data-testid={`unit-${i}`} className="py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="w-5 shrink-0 font-mono text-xs text-muted">{i + 1}</span>
+                      <input
+                        aria-label="unit name"
+                        value={u.name}
+                        onChange={(e) => updateUnit(u.key, { name: e.target.value })}
+                        spellCheck={false}
+                        className={`${smallFieldClass} min-w-[8rem] flex-1`}
+                      />
+                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden className="shrink-0 text-muted" />
+                      <input
+                        aria-label="CSP event"
+                        value={u.symbol}
+                        onChange={(e) => updateUnit(u.key, { symbol: e.target.value })}
+                        spellCheck={false}
+                        placeholder="csp.event"
+                        className={`${smallFieldClass} min-w-[8rem] flex-1`}
+                      />
+                      <TextButton
+                        icon={X}
+                        aria-label={`remove ${u.name}`}
+                        title="Remove unit"
+                        onClick={() => setW((prev) => ({ ...prev, units: prev.units.filter((x) => x.key !== u.key) }))}
+                      />
+                    </div>
+                    <div className="mt-2 pl-7 pr-6">
+                      <textarea
+                        aria-label={`predicate of ${u.name}`}
+                        value={u.predicate}
+                        onChange={(e) => updateUnit(u.key, { predicate: e.target.value })}
+                        spellCheck={false}
+                        rows={1}
+                        placeholder="tool == 'read_file'"
+                        className={`resize-y ${fieldClass} py-1.5`}
+                      />
+                      {own.map((x) => (
+                        <p key={x.message} className="mt-1 font-mono text-xs text-red-700">
+                          {x.message}
+                        </p>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+              <li data-testid="unit-fallback" className="py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="w-5 shrink-0 font-mono text-xs text-muted">{w.units.length + 1}</span>
+                  <span className="min-w-[8rem] flex-1 px-2 py-1 font-mono text-sm text-muted">otherwise</span>
+                  <ArrowRight size={14} strokeWidth={1.75} aria-hidden className="shrink-0 text-muted" />
+                  <input
+                    aria-label="fallback CSP event"
+                    value={w.fallback}
+                    onChange={(e) => update({ fallback: e.target.value })}
                     spellCheck={false}
-                    rows={1}
-                    placeholder="tool == 'read_file'"
-                    className={`mt-2 ${area}`}
+                    placeholder="other"
+                    className={`${smallFieldClass} min-w-[8rem] flex-1`}
                   />
-                  {own.map((x) => (
-                    <p key={x.message} className="mt-1 font-mono text-xs text-red-700">
+                  <span className="w-[14px] shrink-0" />
+                </div>
+                <p className="mt-2 break-words pl-7 pr-6 font-mono text-xs text-muted">
+                  Generated: !({w.units.map((u) => u.name || "?").join(" || ") || "false"}). Catches in-domain events no
+                  unit matches; ambiguous events and errors never land here.
+                </p>
+                {issues
+                  .filter((x) => x.unit === FALLBACK_KEY)
+                  .map((x) => (
+                    <p key={x.message} className="mt-1 pl-7 font-mono text-xs text-red-700">
                       {x.message}
                     </p>
                   ))}
-                </li>
-              );
-            })}
-            <li data-testid="unit-fallback" className="border border-dashed border-border px-3 py-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="flex-1 min-w-[8rem] px-2 py-1 font-mono text-sm text-muted">otherwise</span>
-                <span className="font-mono text-xs text-muted">↦</span>
-                <input
-                  aria-label="fallback CSP event"
-                  value={w.fallback}
-                  onChange={(e) => update({ fallback: e.target.value })}
-                  spellCheck={false}
-                  placeholder="other"
-                  className={`${input} flex-1 min-w-[8rem]`}
-                />
-                <span className="w-[0.6rem]" />
-              </div>
-              <p className="mt-2 font-mono text-xs text-muted break-words">
-                generated, not editable: !({w.units.map((u) => u.name || "?").join(" || ") || "false"}) — in-domain events no
-                unit matches. Ambiguous events, errors and events outside the assumption never go here.
-              </p>
-              {issues
-                .filter((x) => x.unit === FALLBACK_KEY)
-                .map((x) => (
-                  <p key={x.message} className="mt-1 font-mono text-xs text-red-700">
-                    {x.message}
-                  </p>
-                ))}
-            </li>
-          </ul>
-
-          {issues.filter((x) => x.unit === undefined).length > 0 && (
-            <ul data-testid="units-issues" className="mt-3 space-y-1">
-              {issues
-                .filter((x) => x.unit === undefined)
-                .map((x) => (
-                  <li key={x.message} className={`font-mono text-xs ${x.severity === "error" ? "text-red-700" : "text-amber-700"}`}>
-                    {x.severity === "error" ? "error" : "warning"}: {x.message}
-                  </li>
-                ))}
-            </ul>
-          )}
-
-          <div className="mt-8 flex items-baseline justify-between">
-            <span className={label}>CONCRETE EVENTS</span>
-            <button
-              data-testid="events-add"
-              onClick={() =>
-                setW((prev) => ({
-                  ...prev,
-                  events: [...prev.events, { key: freshKey("e"), values: Object.fromEntries(fields.map((f) => [f.name, ""])) }],
-                }))
-              }
-              className={small}
-            >
-              + event
-            </button>
-          </div>
-          <p className="mt-1 font-mono text-xs text-muted">
-            one CEL literal per field, type-checked against the schema: &apos;read_file&apos;, 42, [&apos;pii&apos;]
-          </p>
-          {schemaErrors.length > 0 && (
-            <p className="mt-2 font-mono text-xs text-red-700">fix the schema to edit events</p>
-          )}
-          <ul className="mt-2 space-y-2">
-            {w.events.map((ev, i) => (
-              <li key={ev.key} data-testid={`event-${i}`} className="flex flex-wrap items-end gap-2">
-                <span className="font-mono text-xs text-muted w-6 pb-1.5">e{i + 1}</span>
-                {fields.map((f) => (
-                  <label key={f.name} className="flex-1 min-w-[7rem]">
-                    <span className="font-mono text-[11px] text-muted">
-                      {f.name}:{f.type}
-                    </span>
-                    <input
-                      value={ev.values[f.name] ?? ""}
-                      onChange={(e) => updateEvent(ev.key, f.name, e.target.value)}
-                      spellCheck={false}
-                      className={input}
-                    />
-                  </label>
-                ))}
-                <button
-                  aria-label={`remove event ${i + 1}`}
-                  onClick={() => setW((prev) => ({ ...prev, events: prev.events.filter((x) => x.key !== ev.key) }))}
-                  className={`${small} pb-1.5`}
-                >
-                  ×
-                </button>
               </li>
-            ))}
-          </ul>
+            </ul>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button data-testid="units-prove" onClick={prove} disabled={pending || blocking.length > 0} className={button}>
-              {phase && phase !== "translating" ? phaseLabel[phase] : "prove disjointness →"}
-            </button>
-            <button
-              data-testid="units-translate"
-              onClick={translate}
-              disabled={pending || blocking.length > 0 || w.events.length === 0}
-              className={button}
-            >
-              {phase === "translating" ? phaseLabel.translating : "translate events →"}
-            </button>
-            <button onClick={() => setShowOptions((v) => !v)} className={small}>
-              {showOptions ? "− options" : "+ options"}
-            </button>
-            <button onClick={share} className={small}>
-              {copied ? "link copied" : "share this workbench"}
-            </button>
+            {issues.filter((x) => x.unit === undefined).length > 0 && (
+              <ul data-testid="units-issues" className="mt-3 space-y-1">
+                {issues
+                  .filter((x) => x.unit === undefined)
+                  .map((x) => (
+                    <li
+                      key={x.message}
+                      className={`font-mono text-xs ${x.severity === "error" ? "text-red-700" : "text-amber-700"}`}
+                    >
+                      {x.severity === "error" ? "error" : "warning"}: {x.message}
+                    </li>
+                  ))}
+              </ul>
+            )}
+            {blocking.length > 0 && (
+              <p className="mt-3 font-mono text-xs text-red-700">Fix the errors above to prove or translate.</p>
+            )}
           </div>
-          {blocking.length > 0 && (
-            <p className="mt-2 font-mono text-xs text-red-700">fix the errors above to run anything</p>
-          )}
 
-          {showOptions && (
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="font-mono text-xs text-muted">
-                timeout per query (s)
-                <input
-                  type="number"
-                  min={1}
-                  max={120}
-                  value={w.timeoutSec}
-                  onChange={(e) => update({ timeoutSec: Number(e.target.value) })}
-                  className={`mt-1 ${input}`}
-                />
-              </label>
-              <label className="font-mono text-xs text-muted">
-                comprehension unroll limit
-                <input
-                  type="number"
-                  min={0}
-                  max={20}
-                  value={w.unroll}
-                  onChange={(e) => update({ unroll: Number(e.target.value) })}
-                  className={`mt-1 ${input}`}
-                />
-              </label>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Side panel */}
-      <div className="lg:w-[28rem] xl:w-[34rem] shrink-0 flex flex-col min-h-0 overflow-y-auto">
-        <CoveragePanel
-          coverage={coverage}
-          stale={coverage !== null && coverage.fp !== proofFp}
-          blocked={blocking.length > 0}
-          engine={engine}
-          engineError={engineError}
-          onRetry={bootEngine}
-          proof={proof && !proofStale && proof.done && !proof.fatal ? proof : null}
-          selected={selected}
-          onSelect={setSelected}
-          onLoadWitness={loadWitness}
-          fields={fields.map((f) => f.name)}
-        />
-        <ProofPanel
-          proof={proof}
-          coverage={coverage && coverage.fp === proof?.fp ? coverage : null}
-          stale={proofStale}
-          selected={selected}
-          onSelect={setSelected}
-          onLoadWitness={loadWitness}
-          fields={fields.map((f) => f.name)}
-          phase={phase}
-        />
-        <TranslationPanel translation={translation} stale={translationStale} fields={fields.map((f) => f.name)} />
-
-        <div className="px-6 py-5 border-b border-border">
-          <span className="font-mono text-xs tracking-wider text-muted">EXAMPLES</span>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {unitExamples.map((ex) => (
-              <button
-                key={ex.id}
-                data-testid={`units-example-${ex.id}`}
-                title={ex.blurb}
-                onClick={() => applyExample(ex.id)}
-                className={chip}
+          <div className="border-b border-border px-5 py-4">
+            <div className="flex items-center justify-between">
+              <span className={labelClass}>Sample events</span>
+              <TextButton
+                icon={Plus}
+                data-testid="events-add"
+                onClick={() =>
+                  setW((prev) => ({
+                    ...prev,
+                    events: [
+                      ...prev.events,
+                      { key: freshKey("e"), values: Object.fromEntries(fields.map((f) => [f.name, ""])) },
+                    ],
+                  }))
+                }
               >
-                {ex.label}
-              </button>
-            ))}
+                Add event
+              </TextButton>
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              One CEL literal per field, like <span className="font-mono">&apos;read_file&apos;</span>,{" "}
+              <span className="font-mono">42</span> or <span className="font-mono">[&apos;pii&apos;]</span>. Press
+              Translate events to map them.
+            </p>
+            {schemaErrors.length > 0 && <p className="mt-2 font-mono text-xs text-red-700">Fix the schema to edit events.</p>}
+            <ul className="mt-3 space-y-2">
+              {w.events.map((ev, i) => (
+                <li key={ev.key} data-testid={`event-${i}`} className="flex flex-wrap items-end gap-2">
+                  <span className="w-5 shrink-0 pb-1.5 font-mono text-xs text-muted">e{i + 1}</span>
+                  {fields.map((f) => (
+                    <label key={f.name} className="min-w-[7rem] flex-1">
+                      <span className="font-mono text-[11px] text-muted">
+                        {f.name}:{f.type}
+                      </span>
+                      <input
+                        value={ev.values[f.name] ?? ""}
+                        onChange={(e) => updateEvent(ev.key, f.name, e.target.value)}
+                        spellCheck={false}
+                        className={smallFieldClass}
+                      />
+                    </label>
+                  ))}
+                  <TextButton
+                    icon={X}
+                    aria-label={`remove event ${i + 1}`}
+                    title="Remove event"
+                    className="pb-2"
+                    onClick={() => setW((prev) => ({ ...prev, events: prev.events.filter((x) => x.key !== ev.key) }))}
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
 
-        <div className="px-6 py-5">
-          <span className="font-mono text-xs tracking-wider text-muted">WHAT IS PROVEN</span>
-          <div className="mt-3 text-xs text-muted leading-relaxed space-y-2">
-            <p>
-              For units P and Q the verifier is asked whether{" "}
-              <code className="font-mono">(A) &amp;&amp; (P) &amp;&amp; (Q)</code> is satisfiable over the schema&apos;s
-              variables, A being the domain assumption. <em>Not satisfiable</em> is a proof that no event in the
-              domain is translated by both; <em>satisfiable</em> comes with a concrete witness; anything inconclusive
-              (an approximated theory, a list longer than the unroll limit, a solver unknown or a timeout) is shown
-              as not proven, never as disjoint. The diagonal asks the same of each unit alone: a unit no event can
-              reach is vacuously disjoint from everything, which is usually a bug.
-            </p>
-            <p>
-              Disjointness is about the predicates, not the output names: two units emitting the same CSP event still
-              have to be disjoint here, and two units with different names can still overlap. With every pair
-              disjoint, each in-domain event maps to at most one CSP event.
-            </p>
-            <p>
-              The fallback is generated as <code className="font-mono">!(P1 || … || Pn)</code> and checked
-              automatically after each edit: <code className="font-mono">isSatisfiable((A) &amp;&amp; fallback)</code>{" "}
-              says whether the explicit units alone leave gaps (with an example event),{" "}
-              <code className="font-mono">isAlwaysTrue(!(A) || P1 || … || Pn || fallback)</code> whether every
-              in-domain event lands somewhere. That isn&apos;t a tautology in CEL: a predicate that errors (say{" "}
-              <code className="font-mono">1000 / amount</code> at 0) is neither true nor false, the verifier reports
-              the event as a counterexample, and the runtime reports it as an error rather than sending it to the
-              fallback. Exhaustive says nothing about the explicit units overlapping each other — only together with
-              every pair disjoint is each in-domain event mapped to exactly one CSP event. An unsatisfiable
-              assumption makes all of this vacuous and is flagged. This is CEL analysed by Google&apos;s cel-java
-              verifier and Z3; no CSP tool is looking at the CEL.
-            </p>
-            <p>
-              Translating a concrete event doesn&apos;t use the solver: each field&apos;s literal is compiled against
-              its declared type and every predicate is evaluated by cel-java&apos;s runtime, in the same environment
-              the proofs compile in, and the runtime&apos;s value of the generated fallback has to agree. Events outside
-              the assumption aren&apos;t translated — the proofs don&apos;t cover them.
-            </p>
+          <div className="px-5 py-4">
+            <TextButton icon={SlidersHorizontal} onClick={() => setShowOptions((v) => !v)} aria-expanded={showOptions}>
+              {showOptions ? "Hide options" : "Options"}
+            </TextButton>
+            {showOptions && (
+              <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="font-mono text-xs text-muted">
+                  Timeout per query (s)
+                  <input
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={w.timeoutSec}
+                    onChange={(e) => update({ timeoutSec: Number(e.target.value) })}
+                    className={`mt-1 ${smallFieldClass}`}
+                  />
+                </label>
+                <label className="font-mono text-xs text-muted">
+                  Comprehension unroll limit
+                  <input
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={w.unroll}
+                    onChange={(e) => update({ unroll: Number(e.target.value) })}
+                    className={`mt-1 ${smallFieldClass}`}
+                  />
+                </label>
+              </div>
+            )}
           </div>
-        </div>
-      </div>
-    </div>
+        </MainPane>
+
+        <SidePane>
+          <ProofPanel
+            proof={proof}
+            coverage={coverage && coverage.fp === proof?.fp ? coverage : null}
+            stale={proofStale}
+            selected={selected}
+            onSelect={setSelected}
+            onLoadWitness={loadWitness}
+            fields={fieldNames}
+            phase={phase}
+          />
+          <CoveragePanel
+            coverage={coverage}
+            stale={coverage !== null && coverage.fp !== proofFp}
+            blocked={blocking.length > 0}
+            engine={engine}
+            engineError={engineError}
+            onRetry={bootEngine}
+            proof={proof && !proofStale && proof.done && !proof.fatal ? proof : null}
+            selected={selected}
+            onSelect={setSelected}
+            onLoadWitness={loadWitness}
+            fields={fieldNames}
+          />
+          <TranslationPanel translation={translation} stale={translationStale} fields={fieldNames} />
+
+          <Section title="Examples">
+            <div className="flex flex-wrap gap-2">
+              {unitExamples.map((ex) => (
+                <Chip
+                  key={ex.id}
+                  data-testid={`units-example-${ex.id}`}
+                  title={ex.blurb}
+                  active={loaded?.id === ex.id && loaded.w === w}
+                  onClick={() => applyExample(ex.id)}
+                >
+                  {ex.label}
+                </Chip>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="How it works" className="border-b-0">
+            <div className="space-y-2 text-sm text-muted">
+              <p>
+                <span className="font-medium text-foreground">Prove</span> asks, for each pair of units P and Q,
+                whether <Code>(A) &amp;&amp; (P) &amp;&amp; (Q)</Code> can be true, A being the domain assumption. If
+                not, no event maps to both; if so, you get an example event. Anything the solver can&apos;t settle shows
+                as not proven. The diagonal flags units no event can reach.
+              </p>
+              <p>
+                <span className="font-medium text-foreground">Coverage</span> runs after every edit. The fallback is{" "}
+                <Code>!(P1 || … || Pn)</Code>; the check asks whether the units leave gaps and whether every in-domain
+                event lands in a unit or the fallback. A predicate that errors (say <Code>1000 / amount</Code> at 0)
+                is neither true nor false, so it shows up as a counterexample.
+              </p>
+              <p>
+                <span className="font-medium text-foreground">Translate events</span> evaluates each sample event
+                with CEL&apos;s runtime. Events outside the assumption aren&apos;t translated.
+              </p>
+              <p>
+                All pairs disjoint and coverage exhaustive means every in-domain event maps to exactly one CSP event.
+                Checked by Google&apos;s cel-java verifier and Z3.
+              </p>
+            </div>
+          </Section>
+        </SidePane>
+      </ToolBody>
+    </>
   );
 }
 
@@ -882,7 +891,7 @@ function CoveragePanel({
   const domainNonEmpty = c?.domain.verdict?.kind === "refuted";
 
   let status: { text: string; tone: string } | null = null;
-  if (blocked) status = { text: "fix the errors above — nothing checked", tone: "text-red-700" };
+  if (blocked) status = { text: "fix the errors in the inputs — nothing checked", tone: "text-red-700" };
   else if (engine === "failed") status = { text: `${engineError ?? "couldn't load the verifier"} — nothing proven`, tone: "text-red-700" };
   else if (engine !== "ready") status = { text: "loading the verifier — coverage is checked as soon as it's up", tone: "text-muted" };
   else if (c === null) status = { text: "checking shortly…", tone: "text-muted" };
@@ -914,10 +923,10 @@ function CoveragePanel({
   const fallbackName = c?.fallback ?? "";
 
   return (
-    <div className="px-6 py-5 border-b border-border" data-testid="units-coverage">
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="font-mono text-xs tracking-wider text-muted">COVERAGE</span>
-        <span className="font-mono text-[11px] text-muted">automatic</span>
+    <div className="border-b border-border px-5 py-4" data-testid="units-coverage">
+      <div className="flex min-h-5 items-center justify-between gap-4">
+        <h2 className="font-mono text-xs uppercase tracking-wider text-muted">Coverage</h2>
+        <span className="font-mono text-xs text-muted">checked after each edit</span>
       </div>
       {status && (
         <p data-testid="units-coverage-status" className={`mt-3 font-mono text-xs ${status.tone}`}>
@@ -1050,13 +1059,13 @@ function ProofPanel({
   }
 
   return (
-    <div className="px-6 py-5 border-b border-border" data-testid="units-proof">
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="font-mono text-xs tracking-wider text-muted">DISJOINTNESS</span>
+    <div className="border-b border-border px-5 py-4" data-testid="units-proof">
+      <div className="flex min-h-5 items-center justify-between gap-4">
+        <h2 className="font-mono text-xs uppercase tracking-wider text-muted">Disjointness</h2>
         {phase && <span className="font-mono text-xs text-muted">{phaseLabel[phase]}</span>}
       </div>
       {proof === null ? (
-        <p className="mt-3 font-mono text-sm text-muted">nothing proven yet</p>
+        <p className="mt-3 text-sm text-muted">Press Prove to check every pair of units.</p>
       ) : (
         <div className={`mt-3 ${stale ? "opacity-50" : ""}`}>
           {stale && (
@@ -1292,10 +1301,10 @@ function TranslationPanel({
   });
 
   return (
-    <div className="px-6 py-5 border-b border-border" data-testid="units-translation">
-      <span className="font-mono text-xs tracking-wider text-muted">TRANSLATION</span>
+    <div className="border-b border-border px-5 py-4" data-testid="units-translation">
+      <h2 className="font-mono text-xs uppercase tracking-wider text-muted">Translation</h2>
       {translation === null ? (
-        <p className="mt-3 font-mono text-sm text-muted">nothing translated yet</p>
+        <p className="mt-3 text-sm text-muted">Press Translate events to map the sample events.</p>
       ) : (
         <div className={`mt-3 ${stale ? "opacity-50" : ""}`}>
           {stale && (
