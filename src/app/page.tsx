@@ -222,7 +222,20 @@ export default function Home() {
         <section id="open-source" className="mt-24 scroll-mt-6">
           <SectionHead title="Open source" />
           <a
-            href="https://github.com/scylladb/seastar/pull/4037"
+            href="https://git.kernel.org/pub/scm/linux/kernel/git/axboe/linux.git/commit/?id=e7b9098db8b18fb4371855c8917f11a6a042a2d6"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ledger-row grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
+          >
+            <h3 className="flex items-baseline gap-3">
+              <span className="font-semibold tracking-tight">Linux</span>
+              <span className="font-mono text-xs text-muted">Contributor</span>
+            </h3>
+            <p>The operating system kernel that runs Android and most servers.</p>
+            <p className="font-mono text-xs text-muted">2026.12</p>
+          </a>
+          <a
+            href="https://github.com/scylladb/seastar/pulls?q=is%3Apr+author%3Akavishsathia"
             target="_blank"
             rel="noopener noreferrer"
             className="ledger-row grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
