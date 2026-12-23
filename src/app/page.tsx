@@ -156,7 +156,7 @@ export default function Home() {
             machine does.
           </p>
           <ul className="shrink-0 space-y-1.5 font-mono text-xs text-muted sm:text-right">
-            <li>4.94 / 5.0 GPA</li>
+            <li>4.93 / 5.0 GPA</li>
             <li>3× Dean&apos;s List</li>
             <li>7× hackathon wins</li>
           </ul>
