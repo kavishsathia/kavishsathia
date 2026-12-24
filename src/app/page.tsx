@@ -257,7 +257,7 @@ export default function Home() {
               <span className="font-semibold tracking-tight">SQLite</span>
               <span className="font-mono text-xs text-muted">Bug report</span>
             </h3>
-            <p>Found window sums with a filter silently dropping rows.</p>
+            <p>Found window sums with a filter silently dropping rows, fixed in an hour.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
         </section>
