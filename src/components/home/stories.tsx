@@ -49,12 +49,6 @@ const Step = ({
   </li>
 );
 
-const THESEUS = {
-  wrong: "border border-[#8c2f1b] bg-[#8c2f1b] text-[#f4ead6]",
-  right: "border border-foreground",
-  fixed: "border border-mark bg-mark text-mark-ink",
-};
-
 const COMPLIER = {
   denied: "bg-[#fdeeec] text-[#b42318]",
   allowed: "bg-[#8ef5d9] text-[#1b1430]",
@@ -163,8 +157,8 @@ export const stories: Record<string, Story> = {
       </>
     ),
     result: (
-      <>
-        {/* The ship from theseushq.com, with the first line as its sea. */}
+      <figure>
+        {/* The ship from theseushq.com, with a caption like an old plate. */}
         <Image
           src="/projects/theseus/ship.svg"
           alt=""
@@ -172,18 +166,15 @@ export const stories: Record<string, Story> = {
           height={345}
           className="h-auto w-full"
         />
-        <Steps>
-          <Step verdict="wrong" tone={THESEUS.wrong}>
-            SQLite says 40
-          </Step>
-          <Step verdict="right" tone={THESEUS.right}>
-            The spec says 60
-          </Step>
-          <Step verdict="fixed" tone={THESEUS.fixed}>
-            Reported, and an hour later
-          </Step>
-        </Steps>
-      </>
+        <figcaption className="mt-7 text-center">
+          <p className="font-(family-name:--story-display) text-[2.5rem] leading-none">
+            SQLite said{" "}
+            <del className="decoration-[#8c2f1b] decoration-2">40</del>{" "}
+            <ins className="no-underline">60</ins>.
+          </p>
+          <p className="mt-3 text-muted [word-spacing:0.1em]">Fixed an hour after it was reported.</p>
+        </figcaption>
+      </figure>
     ),
   },
 
