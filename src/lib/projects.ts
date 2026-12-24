@@ -12,6 +12,15 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "theseus",
+    name: "Theseus",
+    date: "2026.12",
+    line: "Say what software should do. Test that it does.",
+    languages: "Lean · Python",
+    href: "https://theseushq.com",
+    linkLabel: "theseushq.com",
+  },
+  {
     slug: "complier",
     name: "complier",
     date: "2026.12",

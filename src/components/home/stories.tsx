@@ -49,6 +49,12 @@ const Step = ({
   </li>
 );
 
+const THESEUS = {
+  wrong: "border border-[#8c2f1b] bg-[#8c2f1b] text-[#f4ead6]",
+  right: "border border-foreground",
+  fixed: "border border-mark bg-mark text-mark-ink",
+};
+
 const COMPLIER = {
   denied: "bg-[#fdeeec] text-[#b42318]",
   allowed: "bg-[#8ef5d9] text-[#1b1430]",
@@ -147,6 +153,40 @@ const Said = ({ app, children }: { app: string; children: ReactNode }) => (
 );
 
 export const stories: Record<string, Story> = {
+  theseus: {
+    mean: "Does it do what its docs say?",
+    // From "A sum in SQLite that left out rows" in the newsroom on
+    // theseushq.com, with the window left out.
+    code: (
+      <>
+        sum(amount) <Mark>FILTER</Mark> (WHERE kind = &apos;web&apos;)
+      </>
+    ),
+    result: (
+      <>
+        {/* The ship from theseushq.com, with the first line as its sea. */}
+        <Image
+          src="/projects/theseus/ship.svg"
+          alt=""
+          width={640}
+          height={345}
+          className="h-auto w-full"
+        />
+        <Steps>
+          <Step verdict="wrong" tone={THESEUS.wrong}>
+            SQLite says 40
+          </Step>
+          <Step verdict="right" tone={THESEUS.right}>
+            The spec says 60
+          </Step>
+          <Step verdict="fixed" tone={THESEUS.fixed}>
+            Reported, and an hour later
+          </Step>
+        </Steps>
+      </>
+    ),
+  },
+
   complier: {
     mean: "Publish only after a review.",
     // From examples/two-agents/review-gate.csp in the complier repo.
