@@ -231,7 +231,7 @@ export default function Home() {
               <span className="font-semibold tracking-tight">Linux</span>
               <span className="font-mono text-xs text-muted">Contributor</span>
             </h3>
-            <p>The operating system kernel that runs Android and most servers.</p>
+            <p>Fixed a lost wakeup in io_uring that left a new connection waiting.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
           <a
@@ -244,7 +244,20 @@ export default function Home() {
               <span className="font-semibold tracking-tight">Seastar</span>
               <span className="font-mono text-xs text-muted">Contributor</span>
             </h3>
-            <p>The C++ framework for fast servers that ScyllaDB is built on.</p>
+            <p>Fixed a hang when io_uring fails a submit, and an out-of-bounds file read.</p>
+            <p className="font-mono text-xs text-muted">2026.12</p>
+          </a>
+          <a
+            href="https://sqlite.org/bugs/forumpost/1a4f77664a"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ledger-row grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
+          >
+            <h3 className="flex items-baseline gap-3">
+              <span className="font-semibold tracking-tight">SQLite</span>
+              <span className="font-mono text-xs text-muted">Bug report</span>
+            </h3>
+            <p>Found window sums with a filter silently dropping rows.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
         </section>
