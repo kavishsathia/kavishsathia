@@ -248,14 +248,14 @@ export default function Home() {
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
           <a
-            href="https://sqlite.org/bugs/forumpost/1a4f77664a"
+            href="https://sqlite.org/bugs/timeline?y=f&u=kavish"
             target="_blank"
             rel="noopener noreferrer"
             className="ledger-row grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
           >
             <h3 className="flex items-baseline gap-3">
               <span className="font-semibold tracking-tight">SQLite</span>
-              <span className="font-mono text-xs text-muted">Bug report</span>
+              <span className="font-mono text-xs text-muted">Bug reports</span>
             </h3>
             <p>Found window sums with a filter silently dropping rows, fixed in an hour.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
