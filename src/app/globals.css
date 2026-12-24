@@ -23,6 +23,17 @@ html {
  * The page takes the project's wash; its stronger colours stay accents.
  */
 
+/* theseus: styles.css */
+[data-page-theme="theseus"] {
+  --bg: #eadcc2; /* --paper */
+  --fg: #3a2216; /* --ink */
+  --dim: #5b3d2a; /* --ink-soft */
+  --rule: #cbb596; /* --rule, lightened to stay quiet under every row */
+  --link: #4a2918; /* --cta */
+  --mark: #4a2918; /* --cta */
+  --mark-ink: #f4ead6;
+}
+
 /* complier: website/app/_landing/landing.css */
 [data-page-theme="complier"] {
   --bg: #f2eefc; /* --purple-wash */
@@ -163,10 +174,25 @@ html {
 }
 
 body {
+  position: relative;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
 }
+
+/* The faint paper fibre on theseus's site, over the page and under the text. */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.24 0 0 0 0 0.15 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 450ms ease, visibility 450ms;
+}
+[data-page-theme="theseus"] body::before { opacity: 1; visibility: visible; }
 
 /*
  * The homepage is drawn at 80% on desktop. Everything on it is sized in rem,
@@ -190,6 +216,23 @@ body {
  * name at the top. The rest of the page keeps its own: colours can fade, but a
  * font swap would make the text reflow.
  */
+[data-theme="theseus"],
+[data-page-theme="theseus"] .site-name {
+  --name-tracking: -0.03em;
+  --name-scale: 1.15;
+  --story-display: var(--font-cormorant);
+  --story-body: var(--font-alegreya);
+  --story-weight: 500;
+  --story-tracking: -0.012em;
+  --story-size: 3.25rem;
+  --story-corner: 1px;
+}
+/* Both typefaces are small for their size. */
+[data-theme="theseus"] .story {
+  font-size: 1.2rem;
+  font-variant-numeric: lining-nums;
+}
+[data-theme="theseus"][data-open] .story-name { font-size: 1.3rem; line-height: 1.75rem; }
 [data-theme="complier"],
 [data-page-theme="complier"] .site-name {
   --story-display: var(--font-geist-sans);
@@ -277,6 +320,7 @@ body {
 }
 
 /* These have no accent that stands out from the text. */
+[data-page-theme="theseus"] header .text-link,
 [data-page-theme="sworn"] header .text-link,
 [data-page-theme="star"] header .text-link { text-decoration: underline; }
 
@@ -326,7 +370,7 @@ body {
 [data-open] > .story .story-step:nth-child(4) { transition-delay: 1800ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  html, .story, .ledger-row, [data-open] > .story .story-step { transition: none; }
+  html, body::before, .story, .ledger-row, [data-open] > .story .story-step { transition: none; }
 }
 
 ::selection {

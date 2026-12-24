@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {
+  Alegreya_Sans,
   Cinzel,
+  Cormorant_Garamond,
   Galindo,
   Instrument_Serif,
   JetBrains_Mono,
@@ -71,6 +73,20 @@ const jetbrains = JetBrains_Mono({
   preload: false,
 });
 
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: "500",
+  preload: false,
+});
+
+const alegreya = Alegreya_Sans({
+  variable: "--font-alegreya",
+  subsets: ["latin"],
+  weight: "500",
+  preload: false,
+});
+
 const projectFonts = [
   racing,
   instrument,
@@ -80,6 +96,8 @@ const projectFonts = [
   manrope,
   josefin,
   jetbrains,
+  cormorant,
+  alegreya,
 ]
   .map((font) => font.variable)
   .join(" ");
