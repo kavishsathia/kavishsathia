@@ -275,7 +275,7 @@ export default function Home() {
               <span className="font-semibold tracking-tight">SQLite</span>
               <span className="font-mono text-xs text-muted">Bug reports</span>
             </h3>
-            <p>Found nine bugs with silent wrong answers, all fixed within three days.</p>
+            <p>Found ten bugs with silent wrong answers, all fixed within three days.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
         </section>
