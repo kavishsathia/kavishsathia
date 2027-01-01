@@ -279,7 +279,7 @@ export default function Home() {
             <p className="font-mono text-xs text-muted">2026.12</p>
           </a>
           <a
-            href="https://github.com/hhu-stups/prob-issues/issues/411"
+            href="https://github.com/hhu-stups/prob-issues/issues?q=is%3Aissue+author%3Akavishsathia"
             target="_blank"
             rel="noopener noreferrer"
             className="ledger-row grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
@@ -288,7 +288,7 @@ export default function Home() {
               <span className="font-semibold tracking-tight">ProB</span>
               <span className="font-mono text-xs text-muted">Bug reports</span>
             </h3>
-            <p>Found that the model checker took a working process for one that does nothing, fixed in ten hours.</p>
+            <p>Found three bugs that let a wrong system pass as correct, all fixed the same day.</p>
             <p className="font-mono text-xs text-muted">2027.01</p>
           </a>
         </section>
