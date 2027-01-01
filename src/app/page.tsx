@@ -275,8 +275,21 @@ export default function Home() {
               <span className="font-semibold tracking-tight">SQLite</span>
               <span className="font-mono text-xs text-muted">Bug reports</span>
             </h3>
-            <p>Found eleven bugs, ten of them with silent wrong answers, all fixed within three days.</p>
+            <p>Found fourteen bugs, thirteen of them with silent wrong answers, all fixed within three days.</p>
             <p className="font-mono text-xs text-muted">2026.12</p>
+          </a>
+          <a
+            href="https://github.com/hhu-stups/prob-issues/issues/411"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ledger-row grid items-baseline gap-x-6 gap-y-1 border-b border-border py-3 sm:grid-cols-[18rem_1fr_auto]"
+          >
+            <h3 className="flex items-baseline gap-3">
+              <span className="font-semibold tracking-tight">ProB</span>
+              <span className="font-mono text-xs text-muted">Bug reports</span>
+            </h3>
+            <p>Found that the model checker took a working process for one that does nothing, fixed in ten hours.</p>
+            <p className="font-mono text-xs text-muted">2027.01</p>
           </a>
         </section>
 
