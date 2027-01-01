@@ -288,7 +288,7 @@ export default function Home() {
               <span className="font-semibold tracking-tight">ProB</span>
               <span className="font-mono text-xs text-muted">Bug reports</span>
             </h3>
-            <p>Found three bugs that let a wrong system pass as correct, all fixed the same day.</p>
+            <p>Found five bugs that made the model checker give wrong verdicts, all fixed the same day.</p>
             <p className="font-mono text-xs text-muted">2027.01</p>
           </a>
         </section>
